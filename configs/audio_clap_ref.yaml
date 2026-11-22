@@ -1,0 +1,12 @@
+# Best text-only setup plus reference audio from the k most similar train queries.
+# alpha = weight of the text score; sweep alpha and k with scripts/sweep_reference.sh.
+name: audio_clap_ref
+task: audio
+method: clap
+text_mode: title_query
+window_agg: max
+piece_agg: mean
+reference:
+  alpha: 0.5
+  k: 5
+  text_mode: title_query

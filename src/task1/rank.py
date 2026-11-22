@@ -41,16 +41,26 @@ class ClipIndex:
         return [self.ids[i] for i in np.argsort(-scores)[:k]]
 
 
-def embed_queries(queries, text_mode, model_loader, tag):
-    """{query_id: (n_pieces, D)} for a DataFrame of queries, cached on disk per (tag, mode)."""
-    path = CACHE / "text" / f"{tag}_{text_mode}.pkl"
+def embed_queries(queries, text_mode, model_loader, tag, rewrite_tag=None):
+    """{query_id: (n_pieces, D)} for a DataFrame of queries, cached on disk.
+
+    The cache file is keyed by audio model tag, text mode and (for rewrite modes) the
+    rewrite tag, so changing any of them never reuses stale embeddings.
+    """
+    rewrites = None
+    name = f"{tag}_{text_mode}"
+    if text_mode.startswith("rewrite"):
+        from src.task1.rewrite import load_rewrites
+        rewrites = load_rewrites(rewrite_tag)
+        name += f"_{rewrite_tag}"
+    path = CACHE / "text" / f"{name}.pkl"
     cached = pickle.loads(path.read_bytes()) if path.exists() else {}
     todo = queries[~queries.query_id.isin(cached)]
     if len(todo):
         model = model_loader()
         for r in todo.itertuples():
-            pieces = query_pieces(r.title, r.query, text_mode)
-            cached[r.query_id] = embed_text(model, pieces)
+            rw = rewrites[r.query_id] if rewrites else None
+            cached[r.query_id] = embed_text(model, query_pieces(r.title, r.query, text_mode, rw))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(pickle.dumps(cached))
     return {q: cached[q] for q in queries.query_id}

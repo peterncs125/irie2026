@@ -12,11 +12,20 @@ uv sync
 uv run python -c "from src.device import pick_device; print('device:', pick_device())"
 
 # Task 1: audio corpus (3.1 GB, verified by checksum) and CLAP window embeddings.
-python3 data/audio/download_corpus.py
+# download_corpus.py deletes its shards after extracting, so a re-run would fetch
+# everything again; skip it once all 2,239 clips are present.
+if [ "$(ls data/audio/audio 2>/dev/null | wc -l)" -lt 2239 ]; then
+  python3 data/audio/download_corpus.py
+fi
 uv run python -m src.task1.embed_audio
 
 # Task 2: speech transcripts.
 uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"
 
-# Score every audio config; results are appended to runs/summary.csv.
+# Task 1: rewrite queries into short audio captions with an LLM (~15 GB download, needs GPU).
+uv run python -m src.task1.rewrite --model "${LLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}"
+
+# Score every audio config, then sweep the reference-audio settings.
+# Results are appended to runs/summary.csv.
 for c in configs/audio_*.yaml; do uv run python -m src.run "$c"; done
+bash scripts/sweep_reference.sh

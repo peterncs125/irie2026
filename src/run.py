@@ -1,6 +1,7 @@
 """Run one experiment from a YAML config, score it, and log everything.
 
     uv run python -m src.run configs/audio_random.yaml
+    uv run python -m src.run configs/audio_ref.yaml --set reference.alpha=0.5 --set name=ref_a05
 
 Writes runs/<timestamp>_<name>/ with:
     config.yaml      the exact config used
@@ -42,11 +43,25 @@ def run_pipeline(cfg):
     return run(cfg)
 
 
+def apply_override(cfg, item):
+    """Set one "dotted.key=value" override in cfg; value is parsed as YAML (0.5 -> float)."""
+    key, value = item.split("=", 1)
+    *parents, last = key.split(".")
+    node = cfg
+    for p in parents:
+        node = node.setdefault(p, {})
+    node[last] = yaml.safe_load(value)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a config value, e.g. --set reference.k=10 (repeatable)")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
+    for item in args.set:
+        apply_override(cfg, item)
     task = TASKS[cfg["task"]]
 
     rankings = run_pipeline(cfg)

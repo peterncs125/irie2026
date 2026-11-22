@@ -48,11 +48,19 @@ The default PyTorch wheel needs an NVIDIA GPU of compute capability ≥ 7.5 (RTX
 ## Run an experiment
 ```bash
 uv run python -m src.run configs/audio_random.yaml
-uv run pytest                             # metric tests
+uv run python -m src.run configs/audio_clap_ref.yaml --set reference.alpha=0.7 --set name=try_a07
+bash scripts/sweep_reference.sh           # grid over reference alpha and k
+uv run pytest                             # unit tests
 ```
+`--set key=value` overrides any config value (dotted keys for nested ones) without editing the YAML; the override ends up in the run's saved config.
 Each run writes `runs/<timestamp>_<name>/` (config, scores, per-query scores, `submission.csv`) and appends a row to `runs/summary.csv`.
 
 Scoring: Task 1 (nDCG@10) on the 279 train queries; Task 2 (MRR@10) on train (106) and dev (60). Test labels are never used.
+
+## Task 1 methods
+- **CLAP zero-shot** (`method: clap`): LAION-CLAP embeds the query text and every 10 s window of every clip; a clip's score is its best window (`window_agg: max`).
+- **Query text** (`text_mode`): `title`, `title_query` (cut at 77 tokens), `chunks` (one piece per sentence), `rewrite` (1-3 short captions written by an LLM from the post, `src/task1/rewrite.py`), `rewrite+title_query`.
+- **Reference audio** (`reference:`): clips judged relevant for the k most similar *train* queries act as example audio; `score = alpha * text + (1 - alpha) * reference` after z-scoring both. A train query never uses its own labels, and test queries use only train labels.
 
 ## Layout
 ```
@@ -74,4 +82,7 @@ runs/              run outputs (summary.csv is tracked)
 ## External data and models
 | name | link | licence | use |
 |---|---|---|---|
+| LAION-CLAP `630k-audioset-fusion-best.pt` | https://huggingface.co/lukewys/laion_clap | CC0 1.0 | audio and query text embeddings |
+| Qwen2.5-7B-Instruct | https://huggingface.co/Qwen/Qwen2.5-7B-Instruct | Apache 2.0 | rewrites audio queries into captions |
+| faster-whisper (Whisper large-v3) | https://huggingface.co/Systran/faster-whisper-large-v3 | MIT | video speech transcripts |
 | RWS-Bench | https://huggingface.co/datasets/jingjin412/rws-bench-corpus | per-clip CC (see `data/audio/ATTRIBUTION.csv`), labels CC BY-NC 4.0 | Task 1 corpus and queries |
