@@ -1,0 +1,4 @@
+name: audio_random
+task: audio
+method: random
+seed: 0

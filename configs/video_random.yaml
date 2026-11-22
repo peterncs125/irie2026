@@ -1,0 +1,4 @@
+name: video_random
+task: video
+method: random
+seed: 0

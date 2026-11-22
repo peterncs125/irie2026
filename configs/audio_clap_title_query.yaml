@@ -1,0 +1,6 @@
+name: audio_clap_title_query
+task: audio
+method: clap
+text_mode: title_query
+window_agg: max
+piece_agg: mean

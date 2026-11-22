@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+
+# Large or derived data, never committed
+data/
+cache/
+
+# Per-run artefacts; runs/summary.csv is kept so results are shared via git
+runs/*/
