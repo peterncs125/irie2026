@@ -8,11 +8,38 @@ python data/audio/download_corpus.py      # audio corpus, 3.1 GB -> data/audio/a
 Video data goes in `data/video/` (`videos/`, `queries/`, `video_ids.txt`).
 
 ## Running on the GPU workstation
-`data/` is not in git, so copy it over once (audio metadata is <1 MB; the audio itself is downloaded by the script):
 ```bash
 git clone <repo-url> ir-final && cd ir-final
-rsync -a <laptop>:~/ir/final/data/audio/ data/audio/ --exclude audio/   # queries, qrels, download script
-rsync -a <laptop>:~/ir/final/data/video/ data/video/ --exclude '*.zip'  # ~7 GB of videos
+uv sync
+```
+
+### Data from Kaggle
+`data/` is not in git; both tasks are downloaded from Kaggle.
+
+| task | competition | goes to |
+|---|---|---|
+| audio | `irie2026-rwsbench` | `data/audio/` |
+| video | `irie-2026-short-video-retrieval-challenge` | `data/video/` |
+
+1. On kaggle.com, open each competition page and accept its rules (downloads fail until you do).
+2. Create an API token: kaggle.com → Settings → API → *Create New Token*. Keep it secret.
+3. Log in and download both in one command. `login()` prompts for the token and keeps it in memory only, so it must run in the same process as the downloads:
+   ```bash
+   uv run python -c "
+   import kagglehub
+   kagglehub.login()
+   print(kagglehub.competition_download('irie2026-rwsbench', output_dir='data/audio'))
+   print(kagglehub.competition_download('irie-2026-short-video-retrieval-challenge', output_dir='data/video'))
+   "
+   ```
+4. If a download is a zip, unzip it inside its folder. Expected layout:
+   - `data/audio/`: `README.md`, `corpus.csv`, `download_corpus.py`, `train/`, `test/`. The MP3s (3.1 GB) are hosted on Hugging Face; `scripts/workstation.sh` fetches them into `data/audio/audio/` with `download_corpus.py`.
+   - `data/video/`: `queries/`, `video_ids.txt`, `videos/`. Videos may end up in `videos/videos/`; the code accepts both.
+
+To avoid typing the token each time, put it in `~/.kaggle/kaggle.json` or the `KAGGLE_USERNAME`/`KAGGLE_KEY` environment variables instead and drop `kagglehub.login();`.
+
+### Run everything
+```bash
 bash scripts/workstation.sh        # download audio, embed, transcribe, score all audio configs
 ```
 `WHISPER_MODEL=small bash scripts/workstation.sh` picks a smaller Whisper. To bring results back, copy `cache/` (and `runs/`) to the other machine.

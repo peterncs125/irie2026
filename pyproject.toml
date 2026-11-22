@@ -5,6 +5,7 @@ description = "IR course final project: text-to-audio and text-to-video retrieva
 requires-python = ">=3.11"
 dependencies = [
     "faster-whisper>=1.2.1",
+    "kagglehub>=1.0.3",
     "laion-clap>=1.1.5",
     "librosa>=0.11.0",
     "numpy>=2.4.6",
