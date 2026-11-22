@@ -18,6 +18,27 @@ from src.paths import CACHE
 from src.task2 import data
 
 
+def _preload_cublas12():
+    """Load the CUDA 12 cuBLAS libraries from the nvidia-cublas-cu12 wheel.
+
+    ctranslate2 (faster-whisper's engine) is built for CUDA 12 and dlopen()s
+    "libcublas.so.12" when it first runs on GPU. The PyTorch wheels only ship CUDA 13
+    libraries, and the pip-installed ones are not on the linker's search path, so they are
+    loaded here by absolute path; the later dlopen by name then reuses them.
+    libcublasLt must come first because libcublas needs it and has no RUNPATH to find it.
+    """
+    import ctypes
+    from pathlib import Path
+
+    try:
+        import nvidia.cublas.lib
+    except ImportError:  # CPU-only machine or wheel not installed: nothing to do
+        return
+    lib = Path(nvidia.cublas.lib.__path__[0])
+    for name in ("libcublasLt.so.12", "libcublas.so.12"):
+        ctypes.CDLL(str(lib / name), mode=ctypes.RTLD_GLOBAL)
+
+
 def cache_dir(model_size):
     return CACHE / "video" / f"transcripts_{model_size}"
 
@@ -48,6 +69,8 @@ def main():
         return
 
     device = pick_device()
+    if device == "cuda":
+        _preload_cublas12()
     # int8 keeps CPU inference fast; float16 is the usual choice on GPU.
     model = WhisperModel(args.model, device=device, compute_type="float16" if device == "cuda" else "int8")
     for v in tqdm(todo):
