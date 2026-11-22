@@ -1,3 +1,9 @@
 run,task,metric,train_score,dev_score,config
 20261122-141755_audio_random,audio,ndcg@10,0.0028,,"{""method"": ""random"", ""name"": ""audio_random"", ""seed"": 0, ""task"": ""audio""}"
 20261122-141756_video_random,video,mrr@10,0.0,0.0167,"{""method"": ""random"", ""name"": ""video_random"", ""seed"": 0, ""task"": ""video""}"
+20261122-190021_audio_clap_chunks_pmax,audio,ndcg@10,0.1117,,"{""method"": ""clap"", ""name"": ""audio_clap_chunks_pmax"", ""piece_agg"": ""max"", ""task"": ""audio"", ""text_mode"": ""chunks"", ""window_agg"": ""max""}"
+20261122-190026_audio_clap_chunks,audio,ndcg@10,0.1248,,"{""method"": ""clap"", ""name"": ""audio_clap_chunks"", ""piece_agg"": ""mean"", ""task"": ""audio"", ""text_mode"": ""chunks"", ""window_agg"": ""max""}"
+20261122-190045_audio_clap_title_query_wmean,audio,ndcg@10,0.1505,,"{""method"": ""clap"", ""name"": ""audio_clap_title_query_wmean"", ""piece_agg"": ""mean"", ""task"": ""audio"", ""text_mode"": ""title_query"", ""window_agg"": ""mean""}"
+20261122-190048_audio_clap_title_query,audio,ndcg@10,0.1727,,"{""method"": ""clap"", ""name"": ""audio_clap_title_query"", ""piece_agg"": ""mean"", ""task"": ""audio"", ""text_mode"": ""title_query"", ""window_agg"": ""max""}"
+20261122-190107_audio_clap_title,audio,ndcg@10,0.0952,,"{""method"": ""clap"", ""name"": ""audio_clap_title"", ""piece_agg"": ""mean"", ""task"": ""audio"", ""text_mode"": ""title"", ""window_agg"": ""max""}"
+20261122-190108_audio_random,audio,ndcg@10,0.0028,,"{""method"": ""random"", ""name"": ""audio_random"", ""seed"": 0, ""task"": ""audio""}"
