@@ -62,7 +62,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--limit", type=int, help="only the first N clips")
-    ap.add_argument("--batch", type=int, default=8, help="segments per forward pass")
+    # The weights take ~16 GB in bf16; a batch of 8 ran out of memory on a 20 GB GPU.
+    ap.add_argument("--batch", type=int, default=2, help="segments per forward pass")
     args = ap.parse_args()
 
     from transformers import AutoProcessor, Qwen2AudioForConditionalGeneration
