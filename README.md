@@ -61,6 +61,11 @@ Scoring: Task 1 (nDCG@10) on the 279 train queries; Task 2 (MRR@10) on train (10
 - **CLAP zero-shot** (`method: clap`): LAION-CLAP embeds the query text and every 10 s window of every clip; a clip's score is its best window (`window_agg: max`).
 - **Query text** (`text_mode`): `title`, `title_query` (cut at 77 tokens), `chunks` (one piece per sentence), `rewrite` (1-3 short captions written by an LLM from the post, `src/task1/rewrite.py`), `rewrite+title_query`.
 - **Reference audio** (`reference:`): clips judged relevant for the k most similar *train* queries act as example audio; `score = alpha * text + (1 - alpha) * reference` after z-scoring both. A train query never uses its own labels, and test queries use only train labels.
+- **Clip captions** (`src/task1/caption_audio.py`): Qwen2-Audio-7B-Instruct writes a caption for each clip (up to three 30 s segments for long clips). bge-m3 then matches the *whole* post against the captions as text (`src/task1/caption_index.py`), avoiding CLAP's 77-token limit.
+- **Learned fusion** (`method: fusion`, `src/task1/ltr.py`): a logistic regression weighs several scores per (query, clip) pair (`features`, listed in `src/task1/features.py`). It is trained on the judged pairs in `qrels.csv` (rejected clips are hard negatives) plus random unjudged clips. Train scores are out-of-fold (5-fold over queries).
+- **LLM re-ranking** (`rerank:`, `src/task1/rerank.py`): Qwen2.5-7B-Instruct reads the post and the captions of each top-20 clip and answers Yes/No; its Yes-vs-No margin is mixed with the fusion score.
+
+Run the whole caption/fusion/re-rank chain with `bash scripts/audio_fusion.sh` (after the CLAP embeddings exist).
 
 ## Layout
 ```
@@ -83,6 +88,8 @@ runs/              run outputs (summary.csv is tracked)
 | name | link | licence | use |
 |---|---|---|---|
 | LAION-CLAP `630k-audioset-fusion-best.pt` | https://huggingface.co/lukewys/laion_clap | CC0 1.0 | audio and query text embeddings |
-| Qwen2.5-7B-Instruct | https://huggingface.co/Qwen/Qwen2.5-7B-Instruct | Apache 2.0 | rewrites audio queries into captions |
+| Qwen2.5-7B-Instruct | https://huggingface.co/Qwen/Qwen2.5-7B-Instruct | Apache 2.0 | rewrites audio queries into captions; re-ranks top candidates |
+| Qwen2-Audio-7B-Instruct | https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct | Apache 2.0 | captions every audio clip |
+| bge-m3 | https://huggingface.co/BAAI/bge-m3 | MIT | text embeddings of posts and clip captions |
 | faster-whisper (Whisper large-v3) | https://huggingface.co/Systran/faster-whisper-large-v3 | MIT | video speech transcripts |
 | RWS-Bench | https://huggingface.co/datasets/jingjin412/rws-bench-corpus | per-clip CC (see `data/audio/ATTRIBUTION.csv`), labels CC BY-NC 4.0 | Task 1 corpus and queries |

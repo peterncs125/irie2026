@@ -15,6 +15,8 @@ def run(cfg):
         return {s: rank_random(data.load_queries(s).query_id, ids, cfg.get("seed", 0)) for s in SPLITS}
     if method == "clap":
         return run_clap(cfg)
+    if method == "fusion":
+        return run_fusion(cfg)
     raise ValueError(f"unknown task1 method: {method}")
 
 
@@ -62,4 +64,64 @@ def run_clap(cfg):
             if ref_cfg:
                 scores = fuse(scores, scorer.scores(q, ref_embs[q][0]), ref_cfg["alpha"])
             out[split][q] = index.top_k(scores)
+    return out
+
+
+def run_fusion(cfg):
+    """Learned combination of several scores, optionally followed by LLM re-ranking.
+
+    Config keys (besides those the features need: caption_tag, rewrite_tag, reference):
+      features   list of feature names (see features.py)
+      ltr        optional {C, n_neg, folds, seed} for the logistic regression (ltr.py)
+      rerank     optional {model, top_n, weight}: re-score the top_n with an LLM and mix
+                 weight * LLM + (1 - weight) * fusion score (see rerank.py)
+    Train rankings are out-of-fold, test rankings use a model fitted on all train queries.
+    """
+    from src.task1 import ltr
+    from src.task1.features import FeatureBuilder
+
+    names = cfg["features"]
+    lcfg = {"C": 1.0, "n_neg": 20, "folds": 5, "seed": 0, **cfg.get("ltr", {})}
+    fit_kw = dict(C=lcfg["C"], n_neg=lcfg["n_neg"])
+    fb = FeatureBuilder(cfg)
+    clip_pos = {s: i for i, s in enumerate(fb.clip_ids)}
+    qrels = data.load_qrels()
+
+    queries = {s: data.load_queries(s) for s in SPLITS}
+    X = {s: ltr.stack_features(fb.build(queries[s], names), names) for s in SPLITS}
+    train_ids = queries["train"].query_id.tolist()
+    scores = {
+        "train": ltr.out_of_fold_scores(X["train"], train_ids, qrels, clip_pos,
+                                        n_folds=lcfg["folds"], seed=lcfg["seed"], **fit_kw),
+    }
+    full = ltr.fit(X["train"], train_ids, qrels, clip_pos, seed=lcfg["seed"], **fit_kw)
+    scores["test"] = ltr.predict(full, X["test"])
+    print("fusion weights:", dict(zip(names, np.round(full.coef_[0], 3))))
+
+    rcfg = cfg.get("rerank")
+    if rcfg:
+        return _rerank(cfg, rcfg, queries, scores, fb.clip_ids)
+    return {s: {q: [fb.clip_ids[i] for i in np.argsort(-scores[s][qi])[:10]]
+                for qi, q in enumerate(queries[s].query_id)} for s in SPLITS}
+
+
+def _rerank(cfg, rcfg, queries, scores, clip_ids):
+    from src.task1.caption_audio import load_captions
+    from src.task1.rerank import DEFAULT_MODEL, Reranker, combine
+
+    captions = load_captions(clip_ids, cfg["caption_tag"])
+    reranker = Reranker(rcfg.get("model", DEFAULT_MODEL))
+    top_n, weight = rcfg.get("top_n", 20), rcfg.get("weight", 0.5)
+    out = {}
+    for s in SPLITS:
+        cands = {}
+        for qi, r in enumerate(queries[s].itertuples()):
+            idx = np.argsort(-scores[s][qi])[:top_n]
+            cands[r.query_id] = (idx, r.title, r.query)
+        pairs = [(q, clip_ids[i], t, p, captions[clip_ids[i]]) for q, (idx, t, p) in cands.items() for i in idx]
+        llm = reranker.score(pairs)
+        out[s] = {}
+        for qi, (q, (idx, _, _)) in enumerate(cands.items()):
+            mixed = combine(scores[s][qi][idx], [llm[(q, clip_ids[i])] for i in idx], weight)
+            out[s][q] = [clip_ids[idx[j]] for j in np.argsort(-mixed)[:10]]
     return out

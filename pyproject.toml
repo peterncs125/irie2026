@@ -13,6 +13,7 @@ dependencies = [
     "nvidia-cublas-cu12>=12.9.3.13 ; sys_platform == 'linux'",
     "pandas>=3.1.1",
     "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
     "sentence-transformers>=6.3.0",
     "torch>=2.15.0",
     "torchaudio>=2.11.1",

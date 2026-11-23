@@ -1,0 +1,76 @@
+"""Checks for the learned fusion (ltr.py), caption segmenting and the fusion pipeline."""
+import numpy as np
+import pytest
+
+from src.task1 import ltr
+from src.task1.caption_audio import segment_starts
+
+
+class TestSegmentStarts:
+    @pytest.mark.parametrize("dur, expected", [(5, [0.0]), (30, [0.0]), (45, [0.0, 15.0]),
+                                               (100, [0.0, 35.0, 70.0])],
+                             ids=["short", "exactly_30", "two_segments", "capped_at_three"])
+    def test_segments(self, dur, expected):
+        assert segment_starts(dur) == expected
+
+
+def test_zscore_rows_standardises_each_query():
+    z = ltr.zscore_rows(np.array([[1.0, 2.0, 3.0], [10.0, 10.0, 40.0]]))
+    assert z.mean(axis=1) == pytest.approx([0, 0], abs=1e-9)
+    assert z.std(axis=1) == pytest.approx([1, 1], abs=1e-6)
+
+
+def test_training_rows_labels_and_weights():
+    X = np.arange(2 * 4 * 1, dtype=float).reshape(2, 4, 1)
+    qrels = {"q1": {"c0": 2, "c1": 0}, "q2": {"c3": 1}}
+    pos = {f"c{i}": i for i in range(4)}
+    rows, ys, ws = ltr.training_rows(X, ["q1", "q2"], qrels, pos, n_neg=1, rng=np.random.default_rng(0))
+    # q1: c0 (pos, w2), c1 (judged neg), 1 random unjudged; q2: c3 (pos, w1), 1 random unjudged
+    assert ys.tolist() == [1, 0, 0, 1, 0]
+    assert ws.tolist() == [2.0, 1.0, 1.0, 1.0, 1.0]
+    assert rows[2, 0] in (X[0, 2, 0], X[0, 3, 0])  # unjudged negative is never c0 or c1
+
+
+def test_out_of_fold_learns_informative_feature():
+    # Feature 0 marks the relevant clip, feature 1 is noise: OOF scores must rank it first.
+    rng = np.random.default_rng(0)
+    nq, nc = 20, 30
+    qids = [f"q{i}" for i in range(nq)]
+    pos = {f"c{i}": i for i in range(nc)}
+    target = rng.integers(0, nc, nq)
+    X = rng.normal(size=(nq, nc, 2))
+    X[np.arange(nq), target, 0] += 5
+    qrels = {q: {f"c{t}": 2} for q, t in zip(qids, target)}
+    scores = ltr.out_of_fold_scores(X, qids, qrels, pos, n_folds=5, n_neg=5)
+    assert (scores.argmax(axis=1) == target).mean() > 0.9
+
+
+def test_fusion_pipeline_end_to_end(monkeypatch):
+    """run_fusion on real query/qrels files with fake features: one leaks the train labels.
+
+    The leaking feature only exists so the wiring can be checked (train scores high, test
+    rankings complete); it says nothing about real performance.
+    """
+    from src.task1 import data, features, pipeline
+    from src.eval import evaluate
+
+    clip_ids = data.load_corpus().sound_id.tolist()
+    qrels = data.load_qrels()
+
+    class FakeBuilder:
+        def __init__(self, cfg):
+            self.clip_ids = clip_ids
+
+        def build(self, queries, names):
+            rng = np.random.default_rng(0)
+            leak = np.zeros((len(queries), len(clip_ids)))
+            for qi, q in enumerate(queries.query_id):
+                for sid, rel in qrels.get(q, {}).items():
+                    leak[qi, clip_ids.index(sid)] = rel
+            return {"leak": leak, "noise": rng.normal(size=leak.shape)}
+
+    monkeypatch.setattr(features, "FeatureBuilder", FakeBuilder)
+    out = pipeline.run({"method": "fusion", "features": ["leak", "noise"]})
+    assert len(out["test"]) == 200 and all(len(v) == 10 for v in out["test"].values())
+    mean, _ = evaluate(out["train"], qrels, "ndcg@10")
+    assert mean > 0.9

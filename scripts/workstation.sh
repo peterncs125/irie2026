@@ -25,6 +25,9 @@ uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"
 # Task 1: rewrite queries into short audio captions with an LLM (~15 GB download, needs GPU).
 uv run python -m src.task1.rewrite --model "${LLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}"
 
+# Task 1: caption every clip with Qwen2-Audio-7B-Instruct (~16 GB download, needs ~18 GB GPU).
+uv run python -m src.task1.caption_audio
+
 # Score every audio config, then sweep the reference-audio settings.
 # Results are appended to runs/summary.csv.
 for c in configs/audio_*.yaml; do uv run python -m src.run "$c"; done

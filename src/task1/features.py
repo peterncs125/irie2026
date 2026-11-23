@@ -1,0 +1,99 @@
+"""Per-(query, clip) scores ("features") that the learned fusion combines.
+
+Every feature is a (n_queries, n_clips) array. Available names:
+    clap_title_query   CLAP: title + body text vs best 10 s window
+    clap_rewrite_tq    CLAP: LLM captions + title/body pieces vs best window (needs rewrite_tag)
+    cap_post           bge-m3: whole post vs the clip's generated captions (needs caption_tag)
+    cap_rewrite        bge-m3: LLM rewrite vs the clip's captions (needs rewrite_tag, caption_tag)
+    ref                reference audio from similar train queries (see reference.py)
+    log_duration       log clip length; lets the model learn a length preference
+"""
+import numpy as np
+
+from src.task1 import data
+
+
+class FeatureBuilder:
+    def __init__(self, cfg):
+        from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
+        from src.task1.rank import ClipIndex
+
+        self.cfg = cfg
+        self.audio_tag = cfg.get("audio_tag", DEFAULT_TAG)
+        self.corpus = data.load_corpus()
+        self.clip_ids = self.corpus.sound_id.tolist()
+        self.index = ClipIndex(load_window_embeddings(self.clip_ids, self.audio_tag))
+        self._ref = None
+        self._cap_docs = None
+
+    # --- helpers -----------------------------------------------------------------
+
+    def _clap_queries(self, queries, mode):
+        from src.task1.clap import load_clap
+        from src.task1.rank import embed_queries
+        return embed_queries(queries, mode, load_clap, self.audio_tag, self.cfg.get("rewrite_tag"))
+
+    def _clap(self, queries, mode):
+        embs = self._clap_queries(queries, mode)
+        return np.stack([self.index.clip_scores(embs[q], "max", "mean") for q in queries.query_id])
+
+    def _caption_docs(self):
+        if self._cap_docs is None:
+            from src.task1.caption_audio import load_captions
+            from src.task1.caption_index import embed_clip_docs
+            tag = self.cfg["caption_tag"]
+            self._cap_docs = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
+        return self._cap_docs
+
+    def _bge_queries(self, queries, kind):
+        from src.task1.caption_index import embed_query_texts, post_text
+        if kind == "post":
+            texts = {r.query_id: post_text(r.title, r.query) for r in queries.itertuples()}
+        else:
+            from src.task1.rewrite import load_rewrites
+            rw = load_rewrites(self.cfg["rewrite_tag"])
+            texts = {q: " ".join(rw[q]) for q in queries.query_id}
+            kind = f"rewrite_{self.cfg['rewrite_tag']}"
+        return embed_query_texts(texts, kind)
+
+    def _reference(self, queries):
+        from src.task1.reference import ReferenceScorer, clip_vectors
+        ref_cfg = self.cfg.get("reference", {})
+        # Query-to-query similarity: bge-m3 on the whole post, or CLAP on the first 77 tokens.
+        neighbours = ref_cfg.get("neighbours", "bge")
+
+        def q_embs(qs):
+            if neighbours == "bge":
+                return self._bge_queries(qs, "post")
+            e = self._clap_queries(qs, "title_query")
+            return np.stack([e[q][0] for q in qs.query_id])
+
+        if self._ref is None:
+            train = data.load_queries("train")
+            self._ref = ReferenceScorer(train.query_id, q_embs(train), data.load_qrels(),
+                                        self.clip_ids, clip_vectors(self.index), ref_cfg.get("k", 5))
+        embs = q_embs(queries)
+        return np.stack([self._ref.scores(q, e) for q, e in zip(queries.query_id, embs)])
+
+    # --- public --------------------------------------------------------------------
+
+    def build(self, queries, names):
+        """{name: (len(queries), n_clips)} for the requested feature names."""
+        out = {}
+        for name in names:
+            if name == "clap_title_query":
+                out[name] = self._clap(queries, "title_query")
+            elif name == "clap_rewrite_tq":
+                out[name] = self._clap(queries, "rewrite+title_query")
+            elif name == "cap_post":
+                out[name] = self._bge_queries(queries, "post") @ self._caption_docs().T
+            elif name == "cap_rewrite":
+                out[name] = self._bge_queries(queries, "rewrite") @ self._caption_docs().T
+            elif name == "ref":
+                out[name] = self._reference(queries)
+            elif name == "log_duration":
+                dur = np.log1p(self.corpus.duration_s.to_numpy())
+                out[name] = np.tile(dur, (len(queries), 1))
+            else:
+                raise ValueError(f"unknown feature: {name}")
+        return out
