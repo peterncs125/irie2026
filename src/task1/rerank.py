@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.device import pick_device
+from src.llm import chat_prompt, load_chat_model
 from src.paths import CACHE
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
@@ -45,10 +45,7 @@ class Reranker:
         self.path.write_bytes(pickle.dumps(self.cache))
 
     def _load(self):
-        from transformers import AutoModelForCausalLM, AutoTokenizer
-        self.tok = AutoTokenizer.from_pretrained(self.model_name, padding_side="left")
-        device_map = "auto" if pick_device() == "cuda" else "cpu"
-        self.model = AutoModelForCausalLM.from_pretrained(self.model_name, dtype="auto", device_map=device_map)
+        self.tok, self.model = load_chat_model(self.model_name)
         # First token of each answer word as the model would write it at the start of a reply.
         self.yes = self.tok.encode("Yes", add_special_tokens=False)[0]
         self.no = self.tok.encode("No", add_special_tokens=False)[0]
@@ -56,8 +53,7 @@ class Reranker:
     def _prompt(self, title, post, captions):
         text = PROMPT.format(title=title, post=post[:MAX_POST_CHARS],
                              captions="\n".join(f"- {c}" for c in captions))
-        return self.tok.apply_chat_template([{"role": "user", "content": text}],
-                                            tokenize=False, add_generation_prompt=True)
+        return chat_prompt(self.tok, text)
 
     def score(self, pairs):
         """pairs: list of (query_id, sound_id, title, post, captions) -> {(qid, sid): score}."""

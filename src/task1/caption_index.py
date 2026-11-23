@@ -54,3 +54,22 @@ def embed_query_texts(texts_by_qid, kind, embedder=DEFAULT_EMBEDDER):
 
 def post_text(title, query):
     return clean(f"{title}. {query}")
+
+
+def embed_requests(requests, clip_ids, tag, embedder=DEFAULT_EMBEDDER):
+    """requests: {sound_id: [text, ...]} -> (matrix (n_texts, D), owner (n_texts,) clip index).
+
+    Rows of one clip are contiguous and in clip_ids order, so per-clip reductions can use
+    np.ufunc.reduceat over the clip start positions.
+    """
+    texts = {f"{s}#{i}": t for s in clip_ids for i, t in enumerate(requests[s])}
+    matrix = _cached_embed(f"{embedder.split('/')[-1]}_d2q_{tag}", texts, embedder)
+    owner = np.array([ci for ci, s in enumerate(clip_ids) for _ in requests[s]])
+    return matrix, owner
+
+
+def max_and_mean_per_clip(sims, owner):
+    """sims: (n_queries, n_texts) -> per-clip max and mean, each (n_queries, n_clips)."""
+    starts = np.flatnonzero(np.r_[True, owner[1:] != owner[:-1]])
+    counts = np.diff(np.r_[starts, len(owner)])
+    return np.maximum.reduceat(sims, starts, axis=1), np.add.reduceat(sims, starts, axis=1) / counts

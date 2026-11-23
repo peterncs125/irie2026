@@ -65,7 +65,12 @@ Scoring: Task 1 (nDCG@10) on the 279 train queries; Task 2 (MRR@10) on train (10
 - **Learned fusion** (`method: fusion`, `src/task1/ltr.py`): a logistic regression weighs several scores per (query, clip) pair (`features`, listed in `src/task1/features.py`). It is trained on the judged pairs in `qrels.csv` (rejected clips are hard negatives) plus random unjudged clips. Train scores are out-of-fold (5-fold over queries).
 - **LLM re-ranking** (`rerank:`, `src/task1/rerank.py`): Qwen2.5-7B-Instruct reads the post and the captions of each top-20 clip and answers Yes/No; its Yes-vs-No margin is mixed with the fusion score.
 
+- **Doc2query** (`src/task1/doc2query.py`): the reverse of query rewriting. An LLM reads each clip's captions and writes 5 forum-style requests the clip would answer; a real post is matched against them with bge-m3 (features `d2q_max`, `d2q_mean`). Uses no labels.
+
 Run the whole caption/fusion/re-rank chain with `bash scripts/audio_fusion.sh` (after the CLAP embeddings exist).
+
+### Research comparison: which direction to translate
+Users describe sounds by context and impression; models describe them acoustically. `bash scripts/audio_directions.sh` compares, with the same bge-m3 matcher: no translation (post vs captions), user→item (LLM rewrite vs captions), item→user (post vs pseudo-requests), and both.
 
 ## Layout
 ```

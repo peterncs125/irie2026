@@ -1,0 +1,7 @@
+# Both directions together: rewrite vs captions, and post vs pseudo-requests.
+name: audio_both_directions
+task: audio
+method: fusion
+caption_tag: Qwen2-Audio-7B-Instruct_v1
+rewrite_tag: Qwen2.5-7B-Instruct_v1
+features: [cap_rewrite, d2q_max]

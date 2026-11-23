@@ -74,3 +74,12 @@ def test_fusion_pipeline_end_to_end(monkeypatch):
     assert len(out["test"]) == 200 and all(len(v) == 10 for v in out["test"].values())
     mean, _ = evaluate(out["train"], qrels, "ndcg@10")
     assert mean > 0.9
+
+
+def test_max_and_mean_per_clip():
+    from src.task1.caption_index import max_and_mean_per_clip
+    # Clip 0 owns texts 0-1, clip 1 owns text 2.
+    sims = np.array([[0.2, 0.8, 0.5]])
+    mx, mean = max_and_mean_per_clip(sims, np.array([0, 0, 1]))
+    assert mx == pytest.approx(np.array([[0.8, 0.5]]))
+    assert mean == pytest.approx(np.array([[0.5, 0.5]]))

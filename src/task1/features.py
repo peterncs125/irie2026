@@ -5,6 +5,9 @@ Every feature is a (n_queries, n_clips) array. Available names:
     clap_rewrite_tq    CLAP: LLM captions + title/body pieces vs best window (needs rewrite_tag)
     cap_post           bge-m3: whole post vs the clip's generated captions (needs caption_tag)
     cap_rewrite        bge-m3: LLM rewrite vs the clip's captions (needs rewrite_tag, caption_tag)
+    d2q_max            bge-m3: whole post vs the clip's best-matching pseudo-request
+                       (doc2query.py; needs caption_tag, optional d2q_tag)
+    d2q_mean           same, averaged over the clip's pseudo-requests
     ref                reference audio from similar train queries (see reference.py)
     log_duration       log clip length; lets the model learn a length preference
 """
@@ -25,6 +28,7 @@ class FeatureBuilder:
         self.index = ClipIndex(load_window_embeddings(self.clip_ids, self.audio_tag))
         self._ref = None
         self._cap_docs = None
+        self._d2q = None
 
     # --- helpers -----------------------------------------------------------------
 
@@ -44,6 +48,16 @@ class FeatureBuilder:
             tag = self.cfg["caption_tag"]
             self._cap_docs = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
         return self._cap_docs
+
+    def _d2q_scores(self, queries):
+        """(max, mean) over each clip's pseudo-requests of their similarity to the post."""
+        from src.task1.caption_index import embed_requests, max_and_mean_per_clip
+        from src.task1.doc2query import d2q_tag, load_requests
+        if self._d2q is None:
+            tag = self.cfg.get("d2q_tag") or d2q_tag(caption_tag=self.cfg["caption_tag"])
+            self._d2q = embed_requests(load_requests(tag), self.clip_ids, tag)
+        matrix, owner = self._d2q
+        return max_and_mean_per_clip(self._bge_queries(queries, "post") @ matrix.T, owner)
 
     def _bge_queries(self, queries, kind):
         from src.task1.caption_index import embed_query_texts, post_text
@@ -89,6 +103,9 @@ class FeatureBuilder:
                 out[name] = self._bge_queries(queries, "post") @ self._caption_docs().T
             elif name == "cap_rewrite":
                 out[name] = self._bge_queries(queries, "rewrite") @ self._caption_docs().T
+            elif name in ("d2q_max", "d2q_mean"):
+                mx, mean = self._d2q_scores(queries)
+                out[name] = mx if name == "d2q_max" else mean
             elif name == "ref":
                 out[name] = self._reference(queries)
             elif name == "log_duration":
