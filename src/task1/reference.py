@@ -19,10 +19,6 @@ def clip_vectors(index):
     return sums / np.linalg.norm(sums, axis=1, keepdims=True)
 
 
-def zscore(x):
-    return (x - x.mean()) / (x.std() + 1e-9)
-
-
 class ReferenceScorer:
     def __init__(self, train_ids, train_embs, qrels, clip_ids, clip_vecs, k):
         """train_embs: (n_train, D) normalised query text embeddings, rows in train_ids order.
@@ -48,14 +44,3 @@ class ReferenceScorer:
         if not centroid.any():
             return np.zeros(len(self.clip_vecs))
         return self.clip_vecs @ (centroid / np.linalg.norm(centroid))
-
-
-def fuse(text_scores, ref_scores, alpha):
-    """alpha * text + (1 - alpha) * reference, after z-scoring each over the corpus.
-
-    The two score types have different spreads, so each is standardised first;
-    otherwise alpha would mostly reflect the scale difference rather than the trade-off.
-    """
-    if not ref_scores.any():
-        return text_scores
-    return alpha * zscore(text_scores) + (1 - alpha) * zscore(ref_scores)

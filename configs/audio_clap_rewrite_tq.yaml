@@ -3,5 +3,3 @@ task: audio
 method: clap
 text_mode: rewrite+title_query
 rewrite_tag: Qwen2.5-7B-Instruct_v1
-window_agg: max
-piece_agg: mean

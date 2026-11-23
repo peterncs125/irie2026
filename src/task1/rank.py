@@ -22,20 +22,14 @@ class ClipIndex:
         self.starts = np.cumsum([0] + [len(m) for m in mats[:-1]])
         self.counts = np.array([len(m) for m in mats])
 
-    def clip_scores(self, query_embs, window_agg="max", piece_agg="mean"):
+    def clip_scores(self, query_embs):
         """query_embs: (n_pieces, D) -> (n_clips,) cosine-similarity scores.
 
-        window_agg: how a clip's windows combine ("max": best-matching 10 s, "mean": overall).
-        piece_agg: how the query's text pieces combine ("mean" or "max").
+        A clip scores as its best-matching 10 s window (the requested sound is often only
+        one part of a long recording); a query with several text pieces averages them.
         """
         sims = query_embs @ self.matrix.T  # (n_pieces, n_windows)
-        if window_agg == "max":
-            per_clip = np.maximum.reduceat(sims, self.starts, axis=1)
-        elif window_agg == "mean":
-            per_clip = np.add.reduceat(sims, self.starts, axis=1) / self.counts
-        else:
-            raise ValueError(f"unknown window_agg: {window_agg}")
-        return {"mean": per_clip.mean, "max": per_clip.max}[piece_agg](axis=0)
+        return np.maximum.reduceat(sims, self.starts, axis=1).mean(axis=0)
 
     def top_k(self, scores, k=10):
         return [self.ids[i] for i in np.argsort(-scores)[:k]]

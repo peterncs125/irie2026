@@ -1,6 +1,0 @@
-name: audio_clap_chunks
-task: audio
-method: clap
-text_mode: chunks
-window_agg: max
-piece_agg: mean

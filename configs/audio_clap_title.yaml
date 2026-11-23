@@ -2,5 +2,3 @@ name: audio_clap_title
 task: audio
 method: clap
 text_mode: title
-window_agg: max
-piece_agg: mean

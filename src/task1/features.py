@@ -39,7 +39,7 @@ class FeatureBuilder:
 
     def _clap(self, queries, mode):
         embs = self._clap_queries(queries, mode)
-        return np.stack([self.index.clip_scores(embs[q], "max", "mean") for q in queries.query_id])
+        return np.stack([self.index.clip_scores(embs[q]) for q in queries.query_id])
 
     def _caption_docs(self):
         if self._cap_docs is None:

@@ -8,6 +8,7 @@
 # Needs clip captions (src.task1.caption_audio) and query rewrites (src.task1.rewrite).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Lets PyTorch reuse fragmented GPU memory; the 7B models leave little headroom on 20 GB.
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 uv run python -m src.task1.doc2query          # pseudo-requests, ~2,239 LLM calls

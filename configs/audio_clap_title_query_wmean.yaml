@@ -1,6 +1,0 @@
-name: audio_clap_title_query_wmean
-task: audio
-method: clap
-text_mode: title_query
-window_agg: mean
-piece_agg: mean
