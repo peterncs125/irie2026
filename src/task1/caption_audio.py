@@ -162,7 +162,10 @@ class AudioFlamingo3Captioner:
                 conversation = [{"role": "user", "content": [{"type": "text", "text": PROMPT},
                                                              {"type": "audio", "path": f.name}]}]
                 inputs = self.processor.apply_chat_template(
-                    conversation, tokenize=True, add_generation_prompt=True, return_dict=True).to(self.model.device)
+                    conversation, tokenize=True, add_generation_prompt=True, return_dict=True)
+                # The processor returns float32 audio features, which the bf16 audio encoder
+                # does not cast itself; BatchFeature.to(dtype) casts only floating tensors.
+                inputs = inputs.to(self.model.device).to(self.model.dtype)
                 with torch.no_grad():
                     gen = self.model.generate(**inputs, max_new_tokens=80, do_sample=False)
                 texts.append(self.processor.batch_decode(gen[:, inputs["input_ids"].shape[1]:],
