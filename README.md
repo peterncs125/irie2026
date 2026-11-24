@@ -32,6 +32,7 @@ bash scripts/audio_adapter.sh                    # Task 1: learned query adapter
 bash scripts/audio_rerank.sh                     # Task 1: audio-LLM listens to the top 20 and re-ranks
 bash scripts/audio_finetune.sh                   # Task 1: fine-tune CLAP's text side on train labels
 bash scripts/audio_pretrain.sh                   # Task 1: pre-train on LLM pseudo-requests first
+bash scripts/audio_better_captions.sh            # Task 1: compare stronger captioners on a small gate set
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings
@@ -85,6 +86,8 @@ Older exploration code (re-ranking, sentence chunking, etc.) lives at git tag `v
 |---|---|---|
 | [LAION-CLAP](https://huggingface.co/lukewys/laion_clap) `630k-audioset-fusion-best.pt` | CC0 1.0 | audio and text embeddings |
 | [PE-AV](https://huggingface.co/facebook/pe-av-base) (Meta Perception Encoder Audio-Visual) | Apache 2.0 | audio and text embeddings (alternative to CLAP) |
+| [Qwen3-Omni-30B-A3B-Captioner](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Captioner) | Apache 2.0 | candidate clip captioner (4-bit) |
+| [Audio Flamingo 3](https://huggingface.co/nvidia/audio-flamingo-3-hf) | NVIDIA OneWay Noncommercial | candidate clip captioner |
 | [Qwen2-Audio-7B-Instruct](https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct) | Apache 2.0 | clip captions |
 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | Apache 2.0 | query rewrites, pseudo-requests |
 | [bge-m3](https://huggingface.co/BAAI/bge-m3) | MIT | text embeddings |

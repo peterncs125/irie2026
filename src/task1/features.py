@@ -17,6 +17,9 @@ Every feature is a (n_queries, n_clips) array. Available names:
     clap_finetuned     CLAP score with the text side fine-tuned on the train labels
                        (finetune.py; settings under finetune), out-of-fold for train queries
     log_duration       log clip length; lets the model learn a length preference
+
+A CLAP-style score can come from another audio model by adding "@<audio_tag>", e.g.
+clap_rewrite_tq@peav_large_w30 (audio tags in audio_models.py); its embeddings must be cached.
 """
 import numpy as np
 
@@ -36,16 +39,25 @@ class FeatureBuilder:
         self._ref = None
         self._cap_docs = None
         self._d2q = None
+        self._indices = {self.audio_tag: self.index}
 
     # --- helpers -----------------------------------------------------------------
 
-    def _clap_queries(self, queries, mode):
+    def _clap_queries(self, queries, mode, tag=None):
         from src.task1.rank import embed_queries
-        return embed_queries(queries, mode, self.audio_tag, self.cfg.get("rewrite_tag"))
+        return embed_queries(queries, mode, tag or self.audio_tag, self.cfg.get("rewrite_tag"))
 
-    def _clap(self, queries, mode):
-        embs = self._clap_queries(queries, mode)
-        return np.stack([self.index.clip_scores(embs[q]) for q in queries.query_id])
+    def _index(self, tag):
+        if tag not in self._indices:
+            from src.task1.embed_audio import load_window_embeddings
+            from src.task1.rank import ClipIndex
+            self._indices[tag] = ClipIndex(load_window_embeddings(self.clip_ids, tag))
+        return self._indices[tag]
+
+    def _clap(self, queries, mode, tag=None):
+        tag = tag or self.audio_tag
+        embs, index = self._clap_queries(queries, mode, tag), self._index(tag)
+        return np.stack([index.clip_scores(embs[q]) for q in queries.query_id])
 
     def _caption_docs(self):
         if self._cap_docs is None:
@@ -127,7 +139,14 @@ class FeatureBuilder:
         """{name: (len(queries), n_clips)} for the requested feature names."""
         out = {}
         for name in names:
-            if name == "clap_title_query":
+            base, _, tag = name.partition("@")
+            if tag:
+                modes = {"clap_title_query": "title_query", "clap_rewrite_tq": "rewrite+title_query",
+                         "clap_rewrite": "rewrite"}
+                if base not in modes:
+                    raise ValueError(f"@<audio_tag> works only with {sorted(modes)}, not {base}")
+                out[name] = self._clap(queries, modes[base], tag)
+            elif name == "clap_title_query":
                 out[name] = self._clap(queries, "title_query")
             elif name == "clap_rewrite_tq":
                 out[name] = self._clap(queries, "rewrite+title_query")
