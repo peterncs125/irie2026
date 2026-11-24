@@ -55,7 +55,12 @@ class PeAv:
         self.model = self.model.to(self.device).eval()
 
     def _run(self, fn, inputs):
-        inputs = inputs.to(self.device)
+        # The processor returns float32 audio, but PE-AV's audio front end does not cast
+        # its input to the model's dtype (bf16 on GPU), so floating tensors are cast here.
+        # Token ids and masks are integer/bool and stay as they are.
+        dtype = self.model.dtype
+        inputs = {k: v.to(self.device, dtype=dtype) if v.is_floating_point() else v.to(self.device)
+                  for k, v in inputs.items()}
         with torch.inference_mode():
             return _normalise(fn(**inputs).float().cpu().numpy())
 
