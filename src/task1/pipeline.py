@@ -34,16 +34,24 @@ def run_clap(cfg):
       text_mode    title | title_query | rewrite | rewrite+title_query  (see text.py)
       rewrite_tag  which cached LLM rewrites to use (rewrite modes only)
       audio_tag    audio model + window (audio_models.py), default clap_fusion_w10
+      feedback     optional {k, beta}: pseudo-relevance feedback from the top k clips,
+                   mixed in with weight beta (see ClipIndex.feedback_scores)
     """
     from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
-    from src.task1.rank import ClipIndex, embed_queries
+    from src.task1.rank import ClipIndex, embed_queries, with_feedback
 
     audio_tag = cfg.get("audio_tag", DEFAULT_TAG)
     index = ClipIndex(load_window_embeddings(data.load_corpus().sound_id.tolist(), audio_tag))
     out = {}
     for split in SPLITS:
         q_embs = embed_queries(data.load_queries(split), cfg["text_mode"], audio_tag, cfg.get("rewrite_tag"))
-        out[split] = {q: index.top_k(index.clip_scores(e)) for q, e in q_embs.items()}
+        fb = cfg.get("feedback")
+        out[split] = {}
+        for q, e in q_embs.items():
+            scores = index.clip_scores(e)
+            if fb:
+                scores = with_feedback(index, e, scores, fb["k"], fb["beta"])
+            out[split][q] = index.top_k(scores)
     return out
 
 

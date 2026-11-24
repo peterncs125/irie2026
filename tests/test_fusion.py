@@ -83,3 +83,22 @@ def test_max_and_mean_per_clip():
     mx, mean = max_and_mean_per_clip(sims, np.array([0, 0, 1]))
     assert mx == pytest.approx(np.array([[0.8, 0.5]]))
     assert mean == pytest.approx(np.array([[0.5, 0.5]]))
+
+
+def test_clip_prior_leaves_out_own_labels():
+    from src.task1.features import clip_prior
+    qrels = {"q1": {"a": 2, "b": 0}, "q2": {"a": 1}}
+    prior = clip_prior(["q1", "q2", "test_q"], qrels, ["a", "b"])
+    # q1 and q2 each see only the other query's vote for "a"; a test query sees both.
+    assert np.exp(prior) - 1 == pytest.approx(np.array([[1, 0], [1, 0], [2, 0]]))
+
+
+def test_feedback_pulls_in_clips_that_sound_like_the_top_result():
+    from src.task1.rank import ClipIndex
+    # "a" matches the text best; "c" sounds like "a"'s best window; "b" matches neither.
+    s = 1 / np.sqrt(2)
+    index = ClipIndex({"a": np.array([[1.0, 0.0, 0.0]]), "b": np.array([[0.0, 1.0, 0.0]]),
+                       "c": np.array([[s, 0.0, s]])})
+    query = np.array([[1.0, 0.0, 0.0]])
+    fb = index.feedback_scores(query, index.clip_scores(query), k=1)
+    assert fb == pytest.approx([1.0, 0.0, s])

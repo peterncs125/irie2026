@@ -3,7 +3,7 @@ name: audio_fusion
 task: audio
 method: fusion
 caption_tag: Qwen2-Audio-7B-Instruct_v1
-rewrite_tag: Qwen2.5-7B-Instruct_v1
+rewrite_tag: Qwen2.5-7B-Instruct_v2
 reference:
   k: 5
   neighbours: bge        # compare queries with bge-m3 on the whole post

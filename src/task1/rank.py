@@ -30,8 +30,35 @@ class ClipIndex:
         sims = query_embs @ self.matrix.T  # (n_pieces, n_windows)
         return np.maximum.reduceat(sims, self.starts, axis=1).mean(axis=0)
 
+    def feedback_scores(self, query_embs, first_scores, k):
+        """Pseudo-relevance feedback: (n_clips,) similarity to the sound of the top-k clips.
+
+        Assumes the first ranking's top k are mostly right, and searches again by audio:
+        from each top clip take the window that best matches the query (the part that
+        made it rank high), average those windows, and score every clip against that
+        average. Clips that sound like the top results then rise even if the text
+        described them poorly.
+        """
+        query = query_embs.mean(axis=0)
+        windows = []
+        for c in np.argsort(-first_scores)[:k]:
+            w = self.matrix[self.starts[c]:self.starts[c] + self.counts[c]]
+            windows.append(w[np.argmax(w @ query)])
+        centroid = np.mean(windows, axis=0)
+        return self.clip_scores((centroid / np.linalg.norm(centroid))[None])
+
     def top_k(self, scores, k=10):
         return [self.ids[i] for i in np.argsort(-scores)[:k]]
+
+
+def zscore(x):
+    return (x - x.mean()) / (x.std() + 1e-9)
+
+
+def with_feedback(index, query_embs, first_scores, k, beta):
+    """Mix first-pass and feedback scores: (1 - beta) * first + beta * feedback, z-scored."""
+    fb = index.feedback_scores(query_embs, first_scores, k)
+    return (1 - beta) * zscore(first_scores) + beta * zscore(fb)
 
 
 def embed_queries(queries, text_mode, tag, rewrite_tag=None):

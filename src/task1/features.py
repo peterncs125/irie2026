@@ -9,6 +9,9 @@ Every feature is a (n_queries, n_clips) array. Available names:
                        (doc2query.py; needs caption_tag, optional d2q_tag)
     d2q_mean           same, averaged over the clip's pseudo-requests
     ref                reference audio from similar train queries (see reference.py)
+    feedback           pseudo-relevance feedback: similarity to the sound of the top
+                       clips of clap_rewrite_tq (ClipIndex.feedback_scores; feedback.k)
+    clip_prior         log(1 + number of *other* train queries the clip was relevant for)
     log_duration       log clip length; lets the model learn a length preference
 """
 import numpy as np
@@ -107,9 +110,37 @@ class FeatureBuilder:
                 out[name] = mx if name == "d2q_max" else mean
             elif name == "ref":
                 out[name] = self._reference(queries)
+            elif name == "feedback":
+                k = self.cfg.get("feedback", {}).get("k", 5)
+                embs = self._clap_queries(queries, "rewrite+title_query")
+                out[name] = np.stack([self.index.feedback_scores(embs[q], self.index.clip_scores(embs[q]), k)
+                                      for q in queries.query_id])
+            elif name == "clip_prior":
+                out[name] = clip_prior(queries.query_id, data.load_qrels(), self.clip_ids)
             elif name == "log_duration":
                 dur = np.log1p(self.corpus.duration_s.to_numpy())
                 out[name] = np.tile(dur, (len(queries), 1))
             else:
                 raise ValueError(f"unknown feature: {name}")
         return out
+
+
+def clip_prior(query_ids, qrels, clip_ids):
+    """(n_queries, n_clips) log(1 + count of other train queries that found the clip relevant).
+
+    Some clips answer many requests (321 clips are relevant for 2+ train queries). A query's
+    own judgments are left out, so a train query is scored as if its labels were unknown;
+    test queries are not in qrels, so they see all train counts.
+    """
+    pos = {s: i for i, s in enumerate(clip_ids)}
+    total = np.zeros(len(clip_ids))
+    for judged in qrels.values():
+        for s, rel in judged.items():
+            if rel > 0:
+                total[pos[s]] += 1
+    out = np.tile(total, (len(query_ids), 1))
+    for qi, q in enumerate(query_ids):
+        for s, rel in qrels.get(q, {}).items():
+            if rel > 0:
+                out[qi, pos[s]] -= 1
+    return np.log1p(out)

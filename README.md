@@ -27,6 +27,7 @@ bash scripts/audio_directions.sh                 # Task 1 research comparison
 bash scripts/audio_ablation.sh                   # Task 1: which scores / rewrite prompts matter
 bash scripts/audio_long_text.sh                  # Task 1: does CLAP's 77-token text limit hurt?
 bash scripts/audio_models.sh                     # Task 1: LAION-CLAP vs Meta PE-AV
+bash scripts/audio_feedback_prior.sh             # Task 1: pseudo-relevance feedback, clip prior
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.run configs/<name>.yaml     # one experiment
 uv run python -m src.run configs/<name>.yaml --set ltr.C=0.1 --set name=try   # override a value
