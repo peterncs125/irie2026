@@ -29,6 +29,8 @@ bash scripts/audio_long_text.sh                  # Task 1: does CLAP's 77-token 
 bash scripts/audio_models.sh                     # Task 1: LAION-CLAP vs Meta PE-AV
 bash scripts/audio_feedback_prior.sh             # Task 1: pseudo-relevance feedback, clip prior
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
+uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
+bash scripts/audio_significance.sh               # significance of the main Task 1 findings
 uv run python -m src.run configs/<name>.yaml     # one experiment
 uv run python -m src.run configs/<name>.yaml --set ltr.C=0.1 --set name=try   # override a value
 uv run pytest                                    # unit tests
@@ -54,7 +56,7 @@ posts ──► LLM rewrites ─────────────────
 | `reference.py` | clips relevant to similar train queries |
 | `features.py`, `ltr.py` | all scores; logistic regression with 5-fold out-of-fold training |
 
-Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/llm.py` (LLM helper). `src/task2/` has video loading and Whisper transcription so far.
+Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/significance.py` (paired tests), `src/llm.py` (LLM helper). `src/task2/` has video loading and Whisper transcription so far.
 
 ## Results (Task 1, train nDCG@10)
 | method | config | score |
