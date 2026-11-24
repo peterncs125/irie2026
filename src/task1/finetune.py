@@ -8,6 +8,11 @@ including the clips judges rejected.
 
 To limit overfitting on 279 queries, only the last `layers` RoBERTa layers, the pooler
 and the projection are trained, for a few epochs at a small learning rate.
+
+Optional pre-training (pretrain_epochs > 0): before the labels are used, the text side is
+first trained on synthetic pairs, each LLM-written forum-style request (doc2query.py) with
+the clip it was written for, about 11,000 pairs in the users' style. It uses no labels, so
+it runs once and every fold starts from the pre-trained model.
 Train-query embeddings are out-of-fold: each fold's queries are embedded by a model
 fine-tuned on the other folds only. Test queries use a model fine-tuned on all train queries.
 Results are cached in cache/text/finetune_<key>.pkl.
@@ -25,7 +30,7 @@ from sklearn.model_selection import KFold
 from src.paths import CACHE
 
 DEFAULTS = {"layers": 2, "lr": 1e-5, "proj_lr": 1e-4, "epochs": 3, "tau": 0.05, "batch": 8,
-            "folds": 5, "seed": 0}
+            "folds": 5, "seed": 0, "pretrain_epochs": 0, "pretrain_d2q_tag": None}
 
 
 class TextTrainer:
@@ -73,14 +78,24 @@ class TextTrainer:
             p.requires_grad = True
         return [{"params": enc, "lr": self.cfg["lr"]}, {"params": proj, "lr": self.cfg["proj_lr"]}]
 
-    def train(self, pieces, qrels):
+    def pretrain(self, requests, epochs):
+        """Train on (pseudo-request, its own clip) pairs, then make that the starting point.
+
+        requests: {sound_id: [request, ...]} from doc2query.py.
+        """
+        pieces = {f"{s}#{i}": [t] for s, ts in requests.items() for i, t in enumerate(ts)}
+        qrels = {k: {k.split("#")[0]: 1} for k in pieces}
+        self.train(pieces, qrels, epochs=epochs)
+        self.initial = {k: copy.deepcopy(v.state_dict()) for k, v in self._text_modules().items()}
+
+    def train(self, pieces, qrels, epochs=None):
         """pieces: {query_id: [text, ...]} for the training queries."""
         self._reset()
         opt = torch.optim.AdamW(self._trainable(), weight_decay=0.01)
         rng = np.random.default_rng(self.cfg["seed"])
         qids = [q for q in pieces if any(r > 0 for r in qrels.get(q, {}).values())]
         self.net.train()
-        for _ in range(self.cfg["epochs"]):
+        for _ in range(self.cfg["epochs"] if epochs is None else epochs):
             order = rng.permutation(len(qids))
             for i in range(0, len(order), self.cfg["batch"]):
                 loss = 0.0
@@ -113,6 +128,9 @@ def finetuned_embeddings(index, pieces_by_split, qrels, cfg):
 
     torch.manual_seed(cfg["seed"])
     trainer = TextTrainer(load_clap(), index, cfg)
+    if cfg["pretrain_epochs"]:
+        from src.task1.doc2query import load_requests
+        trainer.pretrain(load_requests(cfg["pretrain_d2q_tag"]), cfg["pretrain_epochs"])
     train = pieces_by_split["train"]
     qids = list(train)
     out = {"train": {}}

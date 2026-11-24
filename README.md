@@ -31,6 +31,7 @@ bash scripts/audio_feedback_prior.sh             # Task 1: pseudo-relevance feed
 bash scripts/audio_adapter.sh                    # Task 1: learned query adapter
 bash scripts/audio_rerank.sh                     # Task 1: audio-LLM listens to the top 20 and re-ranks
 bash scripts/audio_finetune.sh                   # Task 1: fine-tune CLAP's text side on train labels
+bash scripts/audio_pretrain.sh                   # Task 1: pre-train on LLM pseudo-requests first
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings
