@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.device import pick_device
+from src.device import pick_device, require_gpu_placement
 from src.paths import CACHE
 from src.task1 import data
 
@@ -51,6 +51,7 @@ class AudioReranker:
         device_map = "auto" if pick_device() == "cuda" else "cpu"
         self.model = Qwen2AudioForConditionalGeneration.from_pretrained(
             self.model_name, dtype="auto", device_map=device_map).eval()
+        require_gpu_placement(self.model, self.model_name)
         tok = self.processor.tokenizer
         self.yes = tok.encode("Yes", add_special_tokens=False)[0]
         self.no = tok.encode("No", add_special_tokens=False)[0]

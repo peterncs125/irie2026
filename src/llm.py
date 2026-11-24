@@ -3,7 +3,7 @@ import re
 
 import torch
 
-from src.device import pick_device
+from src.device import pick_device, require_gpu_placement
 
 
 def load_chat_model(name):
@@ -18,6 +18,7 @@ def load_chat_model(name):
     tok = AutoTokenizer.from_pretrained(name, padding_side="left")
     device_map = "auto" if pick_device() == "cuda" else "cpu"
     model = AutoModelForCausalLM.from_pretrained(name, dtype="auto", device_map=device_map)
+    require_gpu_placement(model, name)
     return tok, model
 
 

@@ -27,7 +27,7 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.device import pick_device
+from src.device import pick_device, require_gpu_placement
 from src.paths import CACHE
 from src.task1 import data
 
@@ -98,6 +98,7 @@ class Qwen2AudioCaptioner:
         self.processor.tokenizer.padding_side = "left"  # generated tokens follow each prompt directly
         self.model = Qwen2AudioForConditionalGeneration.from_pretrained(
             name, dtype="auto", device_map=_device_map(), **_quantisation(load_4bit))
+        require_gpu_placement(self.model, name)
         conversation = [{"role": "user", "content": [{"type": "audio", "audio_url": "clip"},
                                                      {"type": "text", "text": PROMPT}]}]
         self.prompt = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
@@ -121,6 +122,7 @@ class Qwen3OmniCaptioner:
         self.processor.tokenizer.padding_side = "left"
         self.model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
             name, dtype="auto", device_map=_device_map(), **_quantisation(load_4bit))
+        require_gpu_placement(self.model, name)
         conversation = [{"role": "user", "content": [{"type": "audio", "audio": "clip"}]}]
         self.prompt = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
 
@@ -149,6 +151,7 @@ class AudioFlamingo3Captioner:
         dtype = torch.bfloat16 if pick_device() == "cuda" else torch.float32
         self.model = AudioFlamingo3ForConditionalGeneration.from_pretrained(
             name, dtype=dtype, device_map=_device_map(), **_quantisation(load_4bit))
+        require_gpu_placement(self.model, name)
 
     def caption(self, waves):
         import soundfile as sf
