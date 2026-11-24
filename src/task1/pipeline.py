@@ -36,19 +36,33 @@ def run_clap(cfg):
       audio_tag    audio model + window (audio_models.py), default clap_fusion_w10
       feedback     optional {k, beta}: pseudo-relevance feedback from the top k clips,
                    mixed in with weight beta (see ClipIndex.feedback_scores)
+      adapter      optional {lam, beta}: learned query adapter (adapter.py); beta is the
+                   weight of the adapted score (1 = adapted only). Train scores out-of-fold.
     """
     from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
-    from src.task1.rank import ClipIndex, embed_queries, with_feedback
+    from src.task1.rank import ClipIndex, embed_queries, with_feedback, zscore
 
     audio_tag = cfg.get("audio_tag", DEFAULT_TAG)
     index = ClipIndex(load_window_embeddings(data.load_corpus().sound_id.tolist(), audio_tag))
+    queries = {s: data.load_queries(s) for s in SPLITS}
+    embs = {s: embed_queries(queries[s], cfg["text_mode"], audio_tag, cfg.get("rewrite_tag")) for s in SPLITS}
+
+    adapted = None
+    if cfg.get("adapter"):
+        from src.task1.adapter import adapted_vectors
+        adapted = adapted_vectors(index, embs, {s: queries[s].query_id.tolist() for s in SPLITS},
+                                  data.load_qrels(), cfg["adapter"]["lam"])
+
     out = {}
     for split in SPLITS:
-        q_embs = embed_queries(data.load_queries(split), cfg["text_mode"], audio_tag, cfg.get("rewrite_tag"))
         fb = cfg.get("feedback")
         out[split] = {}
-        for q, e in q_embs.items():
+        for qi, q in enumerate(queries[split].query_id):
+            e = embs[split][q]
             scores = index.clip_scores(e)
+            if adapted is not None:
+                beta = cfg["adapter"].get("beta", 1.0)
+                scores = (1 - beta) * zscore(scores) + beta * zscore(index.clip_scores(adapted[split][qi][None]))
             if fb:
                 scores = with_feedback(index, e, scores, fb["k"], fb["beta"])
             out[split][q] = index.top_k(scores)

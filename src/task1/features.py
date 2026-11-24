@@ -12,6 +12,8 @@ Every feature is a (n_queries, n_clips) array. Available names:
     feedback           pseudo-relevance feedback: similarity to the sound of the top
                        clips of clap_rewrite_tq (ClipIndex.feedback_scores; feedback.k)
     clip_prior         log(1 + number of *other* train queries the clip was relevant for)
+    adapter            CLAP score of the learned adapted query vector (adapter.py;
+                       adapter.lam), out-of-fold for train queries
     log_duration       log clip length; lets the model learn a length preference
 """
 import numpy as np
@@ -91,6 +93,21 @@ class FeatureBuilder:
         embs = q_embs(queries)
         return np.stack([self._ref.scores(q, e) for q, e in zip(queries.query_id, embs)])
 
+    def _adapter(self, queries):
+        from src.task1.adapter import adapted_vectors
+        train = data.load_queries("train")
+        mode = "rewrite+title_query"
+        ids = {"train": train.query_id.tolist(), "other": queries.query_id.tolist()}
+        embs = {"train": self._clap_queries(train, mode), "other": self._clap_queries(queries, mode)}
+        vecs = adapted_vectors(self.index, embs, ids, data.load_qrels(),
+                               self.cfg.get("adapter", {}).get("lam", 10.0))
+        if set(ids["other"]) <= set(ids["train"]):  # train queries: use the out-of-fold vectors
+            row = {q: i for i, q in enumerate(ids["train"])}
+            v = vecs["train"][[row[q] for q in ids["other"]]]
+        else:
+            v = vecs["other"]
+        return np.stack([self.index.clip_scores(x[None]) for x in v])
+
     # --- public --------------------------------------------------------------------
 
     def build(self, queries, names):
@@ -115,6 +132,8 @@ class FeatureBuilder:
                 embs = self._clap_queries(queries, "rewrite+title_query")
                 out[name] = np.stack([self.index.feedback_scores(embs[q], self.index.clip_scores(embs[q]), k)
                                       for q in queries.query_id])
+            elif name == "adapter":
+                out[name] = self._adapter(queries)
             elif name == "clip_prior":
                 out[name] = clip_prior(queries.query_id, data.load_qrels(), self.clip_ids)
             elif name == "log_duration":

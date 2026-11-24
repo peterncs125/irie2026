@@ -102,3 +102,42 @@ def test_feedback_pulls_in_clips_that_sound_like_the_top_result():
     query = np.array([[1.0, 0.0, 0.0]])
     fb = index.feedback_scores(query, index.clip_scores(query), k=1)
     assert fb == pytest.approx([1.0, 0.0, s])
+
+
+class TestAdapter:
+    def setup_method(self):
+        from src.task1 import adapter
+        self.a = adapter
+        rng = np.random.default_rng(0)
+        # Text vectors Q; their "true" audio targets are a fixed rotation of them, so a
+        # linear map can learn the mapping from other queries.
+        self.Q = self.a._normalise(rng.normal(size=(200, 8)))
+        R, _ = np.linalg.qr(rng.normal(size=(8, 8)))
+        self.T = self.a._normalise(self.Q @ R)
+
+    def test_large_lambda_changes_nothing(self):
+        W = self.a.fit(self.Q, self.T, lam=1e9)
+        assert self.a.adapt(self.Q, W) == pytest.approx(self.Q, abs=1e-6)
+
+    def test_out_of_fold_moves_queries_towards_their_targets(self):
+        before = np.sum(self.Q * self.T, axis=1).mean()
+        after = np.sum(self.a.out_of_fold(self.Q, self.T, lam=1.0) * self.T, axis=1).mean()
+        assert after > before + 0.3
+
+    def test_queries_without_positives_do_not_affect_fit(self):
+        T = self.T.copy()
+        T[:50] = 0  # no relevant clips: must be ignored, not pull W towards zero
+        W = self.a.fit(self.Q, T, lam=1.0)
+        assert np.sum(self.a.adapt(self.Q[:50], W) * self.T[:50], axis=1).mean() > 0.8
+
+
+def test_adapter_targets_use_best_matching_window_weighted_by_relevance():
+    from src.task1.adapter import targets
+    from src.task1.rank import ClipIndex
+    # Clip "a" has a window matching the query (x) and one that does not (y); "b" is along z.
+    index = ClipIndex({"a": np.array([[1.0, 0, 0], [0, 1.0, 0]]), "b": np.array([[0, 0, 1.0]])})
+    Q = np.array([[1.0, 0, 0], [0, 1.0, 0]])
+    qrels = {"q1": {"a": 2, "b": 1}, "q2": {"b": 0}}
+    T = targets(Q, ["q1", "q2"], qrels, index)
+    assert T[0] == pytest.approx(np.array([2, 0, 1]) / np.sqrt(5))  # a's x-window x2, plus b
+    assert not T[1].any()  # no relevant clips -> zero target
