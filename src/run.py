@@ -1,13 +1,14 @@
 """Run one experiment from a YAML config, score it, and log everything.
 
     uv run python -m src.run configs/audio_random.yaml
-    uv run python -m src.run configs/audio_ref.yaml --set reference.alpha=0.5 --set name=ref_a05
+    uv run python -m src.run configs/audio_fusion.yaml --set ltr.C=0.1 --set name=fusion_c01
 
 Writes runs/<timestamp>_<name>/ with:
     config.yaml      the exact config used
     scores.json      mean score per labelled split
     per_query.csv    score of every labelled query (for error analysis)
     submission.csv   test rankings in the competition format
+    <split>_ranking.csv  top-10 rankings of each labelled split, same format (error analysis)
 and appends one row to runs/summary.csv so all runs can be compared in one table.
 """
 import argparse
@@ -78,10 +79,11 @@ def main():
     (out / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
     (out / "scores.json").write_text(json.dumps(scores, indent=2))
     pd.DataFrame(per_query_rows).to_csv(out / "per_query.csv", index=False)
-    pd.DataFrame(
-        [(q, " ".join(ids[:10])) for q, ids in rankings["test"].items()],
-        columns=["query_id", task["id_col"]],
-    ).to_csv(out / "submission.csv", index=False)
+    for split, filename in [("test", "submission.csv")] + [(s, f"{s}_ranking.csv") for s in task["labelled"]]:
+        pd.DataFrame(
+            [(q, " ".join(ids[:10])) for q, ids in rankings[split].items()],
+            columns=["query_id", task["id_col"]],
+        ).to_csv(out / filename, index=False)
 
     summary = RUNS / "summary.csv"
     row = dict(run=out.name, task=cfg["task"], metric=task["metric"],
