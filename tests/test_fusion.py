@@ -141,3 +141,41 @@ def test_adapter_targets_use_best_matching_window_weighted_by_relevance():
     T = targets(Q, ["q1", "q2"], qrels, index)
     assert T[0] == pytest.approx(np.array([2, 0, 1]) / np.sqrt(5))  # a's x-window x2, plus b
     assert not T[1].any()  # no relevant clips -> zero target
+
+
+@pytest.mark.parametrize("best_window, duration, expected",
+                         [(0, 5, 0.0), (0, 100, 0.0), (5, 100, 40.0), (9, 95, 65.0)],
+                         ids=["short_clip", "best_at_start", "centred", "clamped_to_end"])
+def test_listen_offset(best_window, duration, expected):
+    from src.task1.audio_rerank import listen_offset
+    assert listen_offset(best_window, duration) == expected
+
+
+def test_audio_rerank_wiring(monkeypatch):
+    """With weight 1, the final top-10 is the top_n reordered purely by the (fake) LLM."""
+    import pandas as pd
+    from src.task1 import audio_rerank, pipeline
+    from src.task1.rank import ClipIndex
+
+    ids = [f"c{i}" for i in range(30)]
+    rng = np.random.default_rng(0)
+    vecs = rng.normal(size=(30, 4))
+
+    class FakeBuilder:
+        clip_ids = ids
+        corpus = pd.DataFrame({"sound_id": ids, "duration_s": np.full(30, 12.0)})
+        index = ClipIndex({s: v[None] / np.linalg.norm(v) for s, v in zip(ids, vecs)})
+
+        def _clap_queries(self, queries, mode):
+            return {q: np.ones((1, 4)) for q in queries.query_id}
+
+    class FakeReranker:
+        def score(self, pairs):  # prefers clips with a higher number in their id
+            return {(q, s): float(s[1:]) for q, s, *_ in pairs}
+
+    monkeypatch.setattr(audio_rerank, "AudioReranker", FakeReranker)
+    queries = {s: pd.DataFrame({"query_id": ["q"], "title": ["t"], "query": ["p"]}) for s in pipeline.SPLITS}
+    first = {s: np.arange(30, dtype=float)[::-1][None] for s in pipeline.SPLITS}  # c0 best ... c29 worst
+    out = pipeline._audio_rerank({"top_n": 12, "weight": 1.0}, FakeBuilder(), queries, first)
+    # Top 12 by fusion are c0..c11; the fake LLM reverses them.
+    assert out["train"]["q"] == [f"c{i}" for i in range(11, 1, -1)]

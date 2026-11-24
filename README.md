@@ -29,6 +29,7 @@ bash scripts/audio_long_text.sh                  # Task 1: does CLAP's 77-token 
 bash scripts/audio_models.sh                     # Task 1: LAION-CLAP vs Meta PE-AV
 bash scripts/audio_feedback_prior.sh             # Task 1: pseudo-relevance feedback, clip prior
 bash scripts/audio_adapter.sh                    # Task 1: learned query adapter
+bash scripts/audio_rerank.sh                     # Task 1: audio-LLM listens to the top 20 and re-ranks
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings
@@ -56,6 +57,7 @@ posts ──► LLM rewrites ─────────────────
 | `doc2query.py` | clip captions → forum-style requests (item → user language) |
 | `reference.py` | clips relevant to similar train queries |
 | `adapter.py` | learned map from query text vector towards the audio judges accepted |
+| `audio_rerank.py` | Qwen2-Audio hears each top clip and judges it against the post |
 | `features.py`, `ltr.py` | all scores; logistic regression with 5-fold out-of-fold training |
 
 Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/significance.py` (paired tests), `src/llm.py` (LLM helper). `src/task2/` has video loading and Whisper transcription so far.

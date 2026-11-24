@@ -1,0 +1,19 @@
+# Best fusion (with the learned adapter), then Qwen2-Audio listens to the top 20 clips and
+# judges each against the post (audio_rerank.py).
+name: audio_fusion_rerank
+task: audio
+method: fusion
+caption_tag: Qwen2-Audio-7B-Instruct_v1
+rewrite_tag: Qwen2.5-7B-Instruct_v2
+reference:
+  k: 5
+  neighbours: bge
+adapter:
+  lam: 10
+features: [clap_title_query, clap_rewrite_tq, cap_post, cap_rewrite, ref, log_duration, adapter]
+ltr:
+  C: 1.0
+  n_neg: 20
+rerank:
+  top_n: 20
+  weight: 0.5            # share of the listening model's score

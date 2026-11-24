@@ -75,6 +75,9 @@ def run_fusion(cfg):
     Config keys (besides those the features need: caption_tag, rewrite_tag, reference):
       features   list of feature names (see features.py)
       ltr        optional {C, n_neg, folds, seed} for the logistic regression (ltr.py)
+      rerank     optional {top_n, weight}: an audio-language model listens to the top_n clips
+                 and judges each against the post (audio_rerank.py); its score is mixed in
+                 as weight * LLM + (1 - weight) * fusion, both z-scored over the top_n
     Train rankings are out-of-fold; test rankings use a model fitted on all train queries.
     With a single feature this simply ranks by that feature, which is how the
     one-score comparison runs (e.g. audio_d2q_max) are expressed.
@@ -100,5 +103,35 @@ def run_fusion(cfg):
     scores["test"] = ltr.predict(full, X["test"])
     print("fusion weights:", dict(zip(names, np.round(full.coef_[0], 3))))
 
+    if cfg.get("rerank"):
+        return _audio_rerank(cfg["rerank"], fb, queries, scores)
     return {s: {q: [fb.clip_ids[i] for i in np.argsort(-scores[s][qi])[:10]]
                 for qi, q in enumerate(queries[s].query_id)} for s in SPLITS}
+
+
+def _audio_rerank(rcfg, fb, queries, scores):
+    from src.task1.audio_rerank import AudioReranker, listen_offset
+    from src.task1.rank import zscore
+
+    reranker = AudioReranker()
+    top_n, weight = rcfg.get("top_n", 20), rcfg.get("weight", 0.5)
+    durations = fb.corpus.duration_s.to_numpy()
+    out = {}
+    for s in SPLITS:
+        embs = fb._clap_queries(queries[s], "rewrite+title_query")
+        cands, pairs = {}, []
+        for qi, r in enumerate(queries[s].itertuples()):
+            idx = np.argsort(-scores[s][qi])[:top_n]
+            cands[r.query_id] = idx
+            q_vec = embs[r.query_id].mean(axis=0)
+            for c in idx:
+                win = fb.index.matrix[fb.index.starts[c]:fb.index.starts[c] + fb.index.counts[c]]
+                offset = listen_offset(int(np.argmax(win @ q_vec)), durations[c])
+                pairs.append((r.query_id, fb.clip_ids[c], r.title, r.query, offset))
+        llm = reranker.score(pairs)
+        out[s] = {}
+        for qi, (q, idx) in enumerate(cands.items()):
+            llm_scores = np.array([llm[(q, fb.clip_ids[c])] for c in idx])
+            mixed = (1 - weight) * zscore(scores[s][qi][idx]) + weight * zscore(llm_scores)
+            out[s][q] = [fb.clip_ids[idx[j]] for j in np.argsort(-mixed)[:10]]
+    return out
