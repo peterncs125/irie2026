@@ -14,6 +14,8 @@ Every feature is a (n_queries, n_clips) array. Available names:
     clip_prior         log(1 + number of *other* train queries the clip was relevant for)
     adapter            CLAP score of the learned adapted query vector (adapter.py;
                        adapter.lam), out-of-fold for train queries
+    clap_finetuned     CLAP score with the text side fine-tuned on the train labels
+                       (finetune.py; settings under finetune), out-of-fold for train queries
     log_duration       log clip length; lets the model learn a length preference
 """
 import numpy as np
@@ -93,6 +95,17 @@ class FeatureBuilder:
         embs = q_embs(queries)
         return np.stack([self._ref.scores(q, e) for q, e in zip(queries.query_id, embs)])
 
+    def _finetuned(self, queries):
+        from src.task1.finetune import finetuned_embeddings
+        from src.task1.rank import query_texts
+        mode, rw = "rewrite+title_query", self.cfg.get("rewrite_tag")
+        # Always the same train + test pieces, so both splits share one cached fine-tuning run.
+        pieces = {s: query_texts(data.load_queries(s), mode, rw) for s in ("train", "test")}
+        ft_cfg = {k: v for k, v in self.cfg.get("finetune", {}).items() if k != "beta"}
+        embs = finetuned_embeddings(self.index, pieces, data.load_qrels(), ft_cfg)
+        split = "train" if set(queries.query_id) <= set(pieces["train"]) else "test"
+        return np.stack([self.index.clip_scores(embs[split][q]) for q in queries.query_id])
+
     def _adapter(self, queries):
         from src.task1.adapter import adapted_vectors
         train = data.load_queries("train")
@@ -132,6 +145,8 @@ class FeatureBuilder:
                 embs = self._clap_queries(queries, "rewrite+title_query")
                 out[name] = np.stack([self.index.feedback_scores(embs[q], self.index.clip_scores(embs[q]), k)
                                       for q in queries.query_id])
+            elif name == "clap_finetuned":
+                out[name] = self._finetuned(queries)
             elif name == "adapter":
                 out[name] = self._adapter(queries)
             elif name == "clip_prior":

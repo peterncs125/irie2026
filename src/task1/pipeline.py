@@ -38,6 +38,9 @@ def run_clap(cfg):
                    mixed in with weight beta (see ClipIndex.feedback_scores)
       adapter      optional {lam, beta}: learned query adapter (adapter.py); beta is the
                    weight of the adapted score (1 = adapted only). Train scores out-of-fold.
+      finetune     optional {beta, epochs, layers, lr, ...}: CLAP text side fine-tuned on the
+                   train labels (finetune.py); beta is the weight of the fine-tuned score.
+                   Train scores out-of-fold.
     """
     from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
     from src.task1.rank import ClipIndex, embed_queries, with_feedback, zscore
@@ -46,6 +49,14 @@ def run_clap(cfg):
     index = ClipIndex(load_window_embeddings(data.load_corpus().sound_id.tolist(), audio_tag))
     queries = {s: data.load_queries(s) for s in SPLITS}
     embs = {s: embed_queries(queries[s], cfg["text_mode"], audio_tag, cfg.get("rewrite_tag")) for s in SPLITS}
+
+    tuned = None
+    if cfg.get("finetune"):
+        from src.task1.finetune import finetuned_embeddings
+        from src.task1.rank import query_texts
+        pieces = {s: query_texts(queries[s], cfg["text_mode"], cfg.get("rewrite_tag")) for s in SPLITS}
+        ft_cfg = {k: v for k, v in cfg["finetune"].items() if k != "beta"}
+        tuned = finetuned_embeddings(index, pieces, data.load_qrels(), ft_cfg)
 
     adapted = None
     if cfg.get("adapter"):
@@ -60,6 +71,9 @@ def run_clap(cfg):
         for qi, q in enumerate(queries[split].query_id):
             e = embs[split][q]
             scores = index.clip_scores(e)
+            if tuned is not None:
+                beta = cfg["finetune"].get("beta", 1.0)
+                scores = (1 - beta) * zscore(scores) + beta * zscore(index.clip_scores(tuned[split][q]))
             if adapted is not None:
                 beta = cfg["adapter"].get("beta", 1.0)
                 scores = (1 - beta) * zscore(scores) + beta * zscore(index.clip_scores(adapted[split][qi][None]))

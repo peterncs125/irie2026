@@ -61,6 +61,16 @@ def with_feedback(index, query_embs, first_scores, k, beta):
     return (1 - beta) * zscore(first_scores) + beta * zscore(fb)
 
 
+def query_texts(queries, text_mode, rewrite_tag=None):
+    """{query_id: [text piece, ...]} as fed to the text encoder for this text mode."""
+    rewrites = None
+    if text_mode.startswith("rewrite"):
+        from src.task1.rewrite import load_rewrites
+        rewrites = load_rewrites(rewrite_tag)
+    return {r.query_id: query_pieces(r.title, r.query, text_mode, rewrites[r.query_id] if rewrites else None)
+            for r in queries.itertuples()}
+
+
 def embed_queries(queries, text_mode, tag, rewrite_tag=None):
     """{query_id: (n_pieces, D)} for a DataFrame of queries, cached on disk.
 
