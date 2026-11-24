@@ -20,6 +20,8 @@ Every feature is a (n_queries, n_clips) array. Available names:
 
 A CLAP-style score can come from another audio model by adding "@<audio_tag>", e.g.
 clap_rewrite_tq@peav_large_w30 (audio tags in audio_models.py); its embeddings must be cached.
+A caption score can use another captioner by adding ":<caption_tag>", e.g.
+cap_post:audio-flamingo-3-hf_v1; without it, the config's caption_tag is used.
 """
 import numpy as np
 
@@ -37,7 +39,7 @@ class FeatureBuilder:
         self.clip_ids = self.corpus.sound_id.tolist()
         self.index = ClipIndex(load_window_embeddings(self.clip_ids, self.audio_tag))
         self._ref = None
-        self._cap_docs = None
+        self._cap_docs = {}
         self._d2q = None
         self._indices = {self.audio_tag: self.index}
 
@@ -59,13 +61,13 @@ class FeatureBuilder:
         embs, index = self._clap_queries(queries, mode, tag), self._index(tag)
         return np.stack([index.clip_scores(embs[q]) for q in queries.query_id])
 
-    def _caption_docs(self):
-        if self._cap_docs is None:
+    def _caption_docs(self, tag=None):
+        tag = tag or self.cfg["caption_tag"]
+        if tag not in self._cap_docs:
             from src.task1.caption_audio import load_captions
             from src.task1.caption_index import embed_clip_docs
-            tag = self.cfg["caption_tag"]
-            self._cap_docs = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
-        return self._cap_docs
+            self._cap_docs[tag] = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
+        return self._cap_docs[tag]
 
     def _d2q_scores(self, queries):
         """(max, mean) over each clip's pseudo-requests of their similarity to the post."""
@@ -150,10 +152,10 @@ class FeatureBuilder:
                 out[name] = self._clap(queries, "title_query")
             elif name == "clap_rewrite_tq":
                 out[name] = self._clap(queries, "rewrite+title_query")
-            elif name == "cap_post":
-                out[name] = self._bge_queries(queries, "post") @ self._caption_docs().T
-            elif name == "cap_rewrite":
-                out[name] = self._bge_queries(queries, "rewrite") @ self._caption_docs().T
+            elif name.partition(":")[0] in ("cap_post", "cap_rewrite"):
+                kind, _, ctag = name.partition(":")
+                q = self._bge_queries(queries, "post" if kind == "cap_post" else "rewrite")
+                out[name] = q @ self._caption_docs(ctag or None).T
             elif name in ("d2q_max", "d2q_mean"):
                 mx, mean = self._d2q_scores(queries)
                 out[name] = mx if name == "d2q_max" else mean

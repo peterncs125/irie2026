@@ -33,6 +33,7 @@ bash scripts/audio_rerank.sh                     # Task 1: audio-LLM listens to 
 bash scripts/audio_finetune.sh                   # Task 1: fine-tune CLAP's text side on train labels
 bash scripts/audio_pretrain.sh                   # Task 1: pre-train on LLM pseudo-requests first
 bash scripts/audio_better_captions.sh            # Task 1: compare stronger captioners on a small gate set
+bash scripts/audio_diversity.sh                  # Task 1: more audio models and captioners in the fusion
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings
@@ -76,6 +77,8 @@ Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/significance.p
 | bge-m3, post vs captions | `audio_caption_post` | 0.113 |
 | learned fusion | `audio_fusion` | 0.245 |
 | fusion + LLM re-rank | tag `v1-exploration` | 0.256 (Kaggle 0.255) |
+| fusion + adapter | `audio_fusion` + adapter | 0.267 |
+| fusion + adapter + PE-AV scores | see `audio_better_captions.sh` | 0.301 (Kaggle 0.278) |
 
 Main finding so far: people describe sounds by context ("the sound in every horror trailer"), models by acoustics. The research comparison tests whether to translate the query into item language or the items into user language.
 

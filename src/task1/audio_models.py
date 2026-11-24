@@ -6,6 +6,9 @@ window length; cached clip embeddings live in cache/audio/<tag>/.
 
     tag                 model                                window
     clap_fusion_w10     LAION-CLAP 630k-audioset-fusion      10 s (the encoder's input length)
+    clap_msa_w10        LAION-CLAP music_speech_audioset     10 s (larger HTSAT-base encoder,
+                                                                   also trained on music/speech)
+    clap_630k_w10       LAION-CLAP 630k (no AudioSet)        10 s (different training data)
     peav_{small,base,large}_w30   Meta PE-AV (facebook/pe-av-*)   30 s
 
 PE-AV reads long inputs (text up to 8,192 tokens, audio up to minutes), but windows keep
@@ -26,9 +29,9 @@ def _normalise(x):
 class LaionClap:
     sr, window_s = 48000, 10
 
-    def __init__(self):
+    def __init__(self, ckpt="630k-audioset-fusion-best.pt", fusion=True, amodel="HTSAT-tiny"):
         from src.task1.clap import load_clap
-        self.model = load_clap()
+        self.model = load_clap(ckpt, fusion=fusion, amodel=amodel)
 
     def embed_audio(self, waves):
         with torch.no_grad():
@@ -87,6 +90,10 @@ class PeAv:
 
 MODELS = {
     "clap_fusion_w10": LaionClap,
+    # Settings for the other checkpoints follow the LAION-CLAP README: neither uses fusion,
+    # and the music/speech checkpoints use the larger HTSAT-base audio encoder.
+    "clap_msa_w10": lambda: LaionClap("music_speech_audioset_epoch_15_esc_89.98.pt", False, "HTSAT-base"),
+    "clap_630k_w10": lambda: LaionClap("630k-best.pt", False, "HTSAT-tiny"),
     "peav_small_w30": lambda: PeAv("facebook/pe-av-small"),
     "peav_base_w30": lambda: PeAv("facebook/pe-av-base"),
     "peav_large_w30": lambda: PeAv("facebook/pe-av-large"),
