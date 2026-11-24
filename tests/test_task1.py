@@ -93,3 +93,14 @@ def test_clip_vectors_are_normalised_window_means():
     index = ClipIndex({"a": np.array([[1.0, 0.0], [0.0, 1.0]]), "b": np.array([[0.0, 2.0]])})
     s = 1 / np.sqrt(2)
     assert clip_vectors(index) == pytest.approx(np.array([[s, s], [0.0, 1.0]]))
+
+
+def test_post_windows_cover_whole_post_within_clap_limit():
+    from src.task1 import text
+    body = " ".join(f"word{i}" for i in range(200))
+    pieces = query_pieces("Title", body, "post_windows")
+    assert len(pieces) > 1
+    # Every piece fits CLAP's 77 tokens including the 2 start/end markers ...
+    assert all(len(text._tokenizer(p)["input_ids"]) <= 77 for p in pieces)
+    # ... and together they keep the whole text, in order.
+    assert " ".join(pieces).split() == f"Title. {body}".split()

@@ -1,0 +1,6 @@
+# CLAP sees the whole post as consecutive 75-token pieces (scores averaged), instead of
+# only the first 77 tokens as in audio_clap_title_query.
+name: audio_clap_post_windows
+task: audio
+method: clap
+text_mode: post_windows

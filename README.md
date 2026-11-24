@@ -25,6 +25,7 @@ Rules: open-weight models only, no test labels, every external source listed bel
 bash scripts/audio_fusion.sh                     # Task 1 baselines + learned fusion
 bash scripts/audio_directions.sh                 # Task 1 research comparison
 bash scripts/audio_ablation.sh                   # Task 1: which scores / rewrite prompts matter
+bash scripts/audio_long_text.sh                  # Task 1: does CLAP's 77-token text limit hurt?
 uv run python -m src.run configs/<name>.yaml     # one experiment
 uv run python -m src.run configs/<name>.yaml --set ltr.C=0.1 --set name=try   # override a value
 uv run pytest                                    # unit tests

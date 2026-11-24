@@ -12,6 +12,8 @@ Prompt versions (kept side by side so their results can be compared):
     v2  also resolves named films/games/songs into how the sound is heard, and keeps the
         details that distinguish it, phrased positively (text embedders largely ignore
         "not", so "not a hip-hop scratch" would match hip-hop scratches)
+    v3  like v2, but one fuller caption (up to 45 words, still under CLAP's 77 tokens) that
+        keeps every acoustic detail from the whole post
 Output: cache/text/rewrites/<tag>.json = {query_id: [caption, ...]} (1-3 captions).
 Decoding is greedy, so re-running gives the same captions.
 """
@@ -52,6 +54,22 @@ the action, and the acoustic details that make this sound different from similar
 (pitch, length, texture, loudness, processing such as reverb or distortion). \
 If the post names a film, game, show, song or famous sound, use what you know about that \
 sound to describe how it actually sounds, without repeating the name. \
+Describe what the sound should be like, never what it should not be like. \
+Leave out the user's project and any other context. \
+If they ask for several different sounds, write one caption for each, one per line, \
+at most {max_captions} lines. Output only the captions.""",
+
+    "v3": """A user posted this request on a sound-effects forum.
+
+Title: {title}
+Post: {query}
+
+Write a caption of the sound they want, for a search engine that matches audio captions. \
+Read the whole post and keep every detail about how the sound is heard: the source, the \
+action, and acoustic details such as pitch, length, texture, loudness, rhythm, mood, and \
+processing such as reverb or distortion. The caption is one plain description of at most \
+45 words. If the post names a film, game, show, song or famous sound, use what you know \
+about that sound to describe how it actually sounds, without repeating the name. \
 Describe what the sound should be like, never what it should not be like. \
 Leave out the user's project and any other context. \
 If they ask for several different sounds, write one caption for each, one per line, \
@@ -103,7 +121,7 @@ def main():
         batch = rows[i:i + args.batch]
         prompt = PROMPTS[args.prompt]
         texts = generate(tok, model, [prompt.format(title=r.title, query=r.query, max_captions=MAX_CAPTIONS)
-                                      for r in batch], max_new_tokens=100)
+                                      for r in batch], max_new_tokens=200)
         for r, t in zip(batch, texts):
             done[r.query_id] = parse_captions(t) or [r.title]  # empty output: fall back to title
         path.write_text(json.dumps(done, indent=1, ensure_ascii=False))  # saved per batch to resume
