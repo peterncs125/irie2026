@@ -44,7 +44,13 @@ def main():
     tags = ap.parse_args().tags
     clips, qids, qrels = gate_clips(), gate_queries(), data.load_qrels()
     queries = data.load_queries("train").set_index("query_id").loc[qids].reset_index()
-    scores = {t: per_query_scores(t, clips, queries, qrels) for t in tags}
+    scores = {}
+    for t in tags:
+        try:
+            scores[t] = per_query_scores(t, clips, queries, qrels)
+        except FileNotFoundError as e:  # a captioner that failed or has not finished
+            print(f"skipping {t}: {e}")
+    tags = [t for t in tags if t in scores]
     rows = []
     for t in tags:
         for kind in ("post", "rewrite"):

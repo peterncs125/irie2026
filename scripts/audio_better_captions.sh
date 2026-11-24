@@ -13,11 +13,8 @@ uv run python -m src.task1.caption_audio --model Qwen/Qwen3-Omni-30B-A3B-Caption
   || echo "!! Qwen3-Omni captioner failed"
 uv run python -m src.task1.caption_audio --model nvidia/audio-flamingo-3-hf --subset gate --batch 1 \
   || echo "!! Audio Flamingo 3 failed"
-tags=(Qwen2-Audio-7B-Instruct_v1)
-for t in Qwen3-Omni-30B-A3B-Captioner_v1 audio-flamingo-3-hf_v1; do
-  [ -d "cache/audio/captions_$t" ] && tags+=("$t")
-done
-uv run python -m src.task1.caption_gate "${tags[@]}"
+# Captioners with missing gate captions (failed or unfinished) are skipped with a message.
+uv run python -m src.task1.caption_gate Qwen2-Audio-7B-Instruct_v1 Qwen3-Omni-30B-A3B-Captioner_v1 audio-flamingo-3-hf_v1
 
 # C. Fusion + adapter with PE-AV large scores added (embeddings cached by audio_models.sh).
 uv run python -m src.run configs/audio_fusion.yaml --set adapter.lam=10 \

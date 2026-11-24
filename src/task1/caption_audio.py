@@ -143,8 +143,12 @@ class AudioFlamingo3Captioner:
     def __init__(self, name, load_4bit):
         from transformers import AudioFlamingo3ForConditionalGeneration, AutoProcessor
         self.processor = AutoProcessor.from_pretrained(name)
+        # The checkpoint is stored in float32 (~34 GB), so dtype="auto" would not fit a 20 GB GPU
+        # and accelerate would silently offload most layers to the CPU, making captioning hours
+        # slower. bf16 (~17 GB) fits on the GPU.
+        dtype = torch.bfloat16 if pick_device() == "cuda" else torch.float32
         self.model = AudioFlamingo3ForConditionalGeneration.from_pretrained(
-            name, dtype="auto", device_map=_device_map(), **_quantisation(load_4bit))
+            name, dtype=dtype, device_map=_device_map(), **_quantisation(load_4bit))
 
     def caption(self, waves):
         import soundfile as sf
