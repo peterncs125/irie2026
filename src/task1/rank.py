@@ -4,7 +4,6 @@ import pickle
 import numpy as np
 
 from src.paths import CACHE
-from src.task1.clap import embed_text
 from src.task1.text import query_pieces
 
 
@@ -35,8 +34,10 @@ class ClipIndex:
         return [self.ids[i] for i in np.argsort(-scores)[:k]]
 
 
-def embed_queries(queries, text_mode, model_loader, tag, rewrite_tag=None):
+def embed_queries(queries, text_mode, tag, rewrite_tag=None):
     """{query_id: (n_pieces, D)} for a DataFrame of queries, cached on disk.
+
+    `tag` is the audio tag (audio_models.py): it picks the model whose text encoder is used.
 
     The cache file is keyed by audio model tag, text mode and (for rewrite modes) the
     rewrite tag, so changing any of them never reuses stale embeddings.
@@ -51,10 +52,11 @@ def embed_queries(queries, text_mode, model_loader, tag, rewrite_tag=None):
     cached = pickle.loads(path.read_bytes()) if path.exists() else {}
     todo = queries[~queries.query_id.isin(cached)]
     if len(todo):
-        model = model_loader()
+        from src.task1.audio_models import load_audio_model
+        model = load_audio_model(tag)
         for r in todo.itertuples():
             rw = rewrites[r.query_id] if rewrites else None
-            cached[r.query_id] = embed_text(model, query_pieces(r.title, r.query, text_mode, rw))
+            cached[r.query_id] = model.embed_text(query_pieces(r.title, r.query, text_mode, rw))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(pickle.dumps(cached))
     return {q: cached[q] for q in queries.query_id}

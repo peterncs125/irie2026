@@ -1,48 +1,42 @@
-"""Embed every corpus clip with CLAP, one embedding per 10 s window. Cached and resumable.
+"""Embed every corpus clip window by window with an audio-text model. Cached and resumable.
 
-    uv run python -m src.task1.embed_audio                # all 2,239 clips
-    uv run python -m src.task1.embed_audio --limit 20     # quick smoke test
+    uv run python -m src.task1.embed_audio                          # LAION-CLAP, all clips
+    uv run python -m src.task1.embed_audio --tag peav_base_w30      # Meta PE-AV
+    uv run python -m src.task1.embed_audio --limit 20               # quick smoke test
 
-Each clip is cut into consecutive 10 s windows (CLAP's input length). Windows shorter
-than 10 s are repeat-padded by CLAP, so every window is embedded deterministically.
-Output: cache/audio/<tag>/<sound_id>.npy with shape (n_windows, 512).
-Ranking later combines window scores per clip (e.g. max), so a sound that occurs
-anywhere in a long recording can still be found.
+Each clip is cut into consecutive windows of the model's window length (audio_models.py).
+Output: cache/audio/<tag>/<sound_id>.npy with shape (n_windows, D).
+Ranking scores a clip by its best window, so a sound that occurs anywhere in a long
+recording can still be found.
 """
 import argparse
 
 import librosa
 import numpy as np
-import torch
 from tqdm import tqdm
 
 from src.paths import CACHE
 from src.task1 import data
-from src.task1.clap import load_clap
+from src.task1.audio_models import load_audio_model
 
-SR = 48000          # CLAP's expected sample rate
-WIN = 10 * SR       # CLAP's input window: 10 s
-MIN_TAIL = 1 * SR   # a trailing piece shorter than 1 s is dropped (unless it is the whole clip)
+MIN_TAIL_S = 1  # a trailing piece shorter than 1 s is dropped (unless it is the whole clip)
 DEFAULT_TAG = "clap_fusion_w10"
 
 
-def windows(wave):
-    pieces = [wave[i:i + WIN] for i in range(0, len(wave), WIN)]
-    if len(pieces) > 1 and len(pieces[-1]) < MIN_TAIL:
+def windows(wave, win, min_tail):
+    pieces = [wave[i:i + win] for i in range(0, len(wave), win)]
+    if len(pieces) > 1 and len(pieces[-1]) < min_tail:
         pieces = pieces[:-1]
     return pieces
 
 
-def embed_clip(model, path, batch=32):
-    wave, _ = librosa.load(path, sr=SR, mono=True)
+def embed_clip(model, path, batch=8):
+    wave, _ = librosa.load(path, sr=model.sr, mono=True)
     if len(wave) == 0:
-        wave = np.zeros(SR, dtype=np.float32)
-    pieces = windows(wave)
-    out = []
-    with torch.no_grad():
-        for i in range(0, len(pieces), batch):
-            out.append(model.get_audio_embedding_from_data(pieces[i:i + batch]))
-    return np.concatenate(out).astype(np.float32)
+        wave = np.zeros(model.sr, dtype=np.float32)
+    pieces = windows(wave, model.window_s * model.sr, MIN_TAIL_S * model.sr)
+    return np.concatenate([model.embed_audio(pieces[i:i + batch])
+                           for i in range(0, len(pieces), batch)]).astype(np.float32)
 
 
 def cache_dir(tag=DEFAULT_TAG):
@@ -54,14 +48,15 @@ def load_window_embeddings(sound_ids, tag=DEFAULT_TAG):
     d = cache_dir(tag)
     missing = [s for s in sound_ids if not (d / f"{s}.npy").exists()]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} clips not embedded in {d}; run src.task1.embed_audio")
+        raise FileNotFoundError(f"{len(missing)} clips not embedded in {d}; "
+                                f"run: python -m src.task1.embed_audio --tag {tag}")
     return {s: np.load(d / f"{s}.npy") for s in sound_ids}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, help="only embed the first N clips")
-    ap.add_argument("--tag", default=DEFAULT_TAG)
+    ap.add_argument("--tag", default=DEFAULT_TAG, help="audio model + window, see audio_models.py")
     args = ap.parse_args()
 
     out = cache_dir(args.tag)
@@ -74,10 +69,9 @@ def main():
     if not todo:
         return
 
-    model = load_clap()
+    model = load_audio_model(args.tag)
     for s in tqdm(todo):
-        emb = embed_clip(model, data.audio_path(s))
-        np.save(out / f"{s}.npy", emb)  # one file per clip, so an interrupted run resumes
+        np.save(out / f"{s}.npy", embed_clip(model, data.audio_path(s)))  # per clip, so a rerun resumes
 
 
 if __name__ == "__main__":

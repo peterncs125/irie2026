@@ -33,9 +33,8 @@ class FeatureBuilder:
     # --- helpers -----------------------------------------------------------------
 
     def _clap_queries(self, queries, mode):
-        from src.task1.clap import load_clap
         from src.task1.rank import embed_queries
-        return embed_queries(queries, mode, load_clap, self.audio_tag, self.cfg.get("rewrite_tag"))
+        return embed_queries(queries, mode, self.audio_tag, self.cfg.get("rewrite_tag"))
 
     def _clap(self, queries, mode):
         embs = self._clap_queries(queries, mode)

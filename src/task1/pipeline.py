@@ -27,14 +27,14 @@ def run(cfg):
 
 
 def run_clap(cfg):
-    """Zero-shot CLAP: cosine similarity between query text and each clip's best 10 s window.
+    """Zero-shot audio-text model: cosine similarity between query text and each clip's best window.
 
+    The method is named after CLAP, but any model in audio_models.py works via audio_tag.
     Config keys:
       text_mode    title | title_query | rewrite | rewrite+title_query  (see text.py)
       rewrite_tag  which cached LLM rewrites to use (rewrite modes only)
-      audio_tag    which cached audio embeddings to use
+      audio_tag    audio model + window (audio_models.py), default clap_fusion_w10
     """
-    from src.task1.clap import load_clap
     from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
     from src.task1.rank import ClipIndex, embed_queries
 
@@ -42,8 +42,7 @@ def run_clap(cfg):
     index = ClipIndex(load_window_embeddings(data.load_corpus().sound_id.tolist(), audio_tag))
     out = {}
     for split in SPLITS:
-        q_embs = embed_queries(data.load_queries(split), cfg["text_mode"], load_clap, audio_tag,
-                               cfg.get("rewrite_tag"))
+        q_embs = embed_queries(data.load_queries(split), cfg["text_mode"], audio_tag, cfg.get("rewrite_tag"))
         out[split] = {q: index.top_k(index.clip_scores(e)) for q, e in q_embs.items()}
     return out
 

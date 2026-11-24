@@ -26,6 +26,8 @@ bash scripts/audio_fusion.sh                     # Task 1 baselines + learned fu
 bash scripts/audio_directions.sh                 # Task 1 research comparison
 bash scripts/audio_ablation.sh                   # Task 1: which scores / rewrite prompts matter
 bash scripts/audio_long_text.sh                  # Task 1: does CLAP's 77-token text limit hurt?
+bash scripts/audio_models.sh                     # Task 1: LAION-CLAP vs Meta PE-AV
+uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.run configs/<name>.yaml     # one experiment
 uv run python -m src.run configs/<name>.yaml --set ltr.C=0.1 --set name=try   # override a value
 uv run pytest                                    # unit tests
@@ -43,7 +45,8 @@ posts ──► LLM rewrites ─────────────────
 | file (`src/task1/`) | role |
 |---|---|
 | `pipeline.py` | methods: `random`, `clap` (text vs audio), `fusion` (learned combination) |
-| `embed_audio.py`, `clap.py`, `rank.py`, `text.py` | CLAP audio/query embeddings and scoring |
+| `audio_models.py` | audio-text models behind one interface (LAION-CLAP, PE-AV), chosen by `audio_tag` |
+| `embed_audio.py`, `clap.py`, `rank.py`, `text.py` | audio/query embeddings and scoring |
 | `caption_audio.py`, `caption_index.py` | clip captions; bge-m3 text matching against them |
 | `rewrite.py` | post → short sound captions (user → item language) |
 | `doc2query.py` | clip captions → forum-style requests (item → user language) |
@@ -71,6 +74,7 @@ Older exploration code (re-ranking, sentence chunking, etc.) lives at git tag `v
 | name | licence | use |
 |---|---|---|
 | [LAION-CLAP](https://huggingface.co/lukewys/laion_clap) `630k-audioset-fusion-best.pt` | CC0 1.0 | audio and text embeddings |
+| [PE-AV](https://huggingface.co/facebook/pe-av-base) (Meta Perception Encoder Audio-Visual) | Apache 2.0 | audio and text embeddings (alternative to CLAP) |
 | [Qwen2-Audio-7B-Instruct](https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct) | Apache 2.0 | clip captions |
 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | Apache 2.0 | query rewrites, pseudo-requests |
 | [bge-m3](https://huggingface.co/BAAI/bge-m3) | MIT | text embeddings |
