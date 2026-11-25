@@ -24,7 +24,6 @@ fi
 uv run python -m src.task1.embed_audio                          # CLAP window embeddings
 uv run python -m src.task1.caption_audio                        # Qwen2-Audio clip captions
 uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-7B-Instruct   # LLM query rewrites
-uv run python -m src.task1.doc2query                            # LLM pseudo-requests per clip
 
 # Task 2 cached steps.
 uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"

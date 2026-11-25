@@ -1,5 +1,0 @@
-name: audio_clap_rewrite
-task: audio
-method: clap
-text_mode: rewrite
-rewrite_tag: Qwen2.5-7B-Instruct_v2

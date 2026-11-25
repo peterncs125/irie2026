@@ -12,11 +12,11 @@ cd "$(dirname "$0")/.."
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 run() { uv run python -m src.run "$@"; }
 
-if uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-32B-Instruct --load-4bit --prompt v2 --batch 2; then
+if uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-32B-Instruct --load-4bit --batch 2; then
   big=Qwen2.5-32B-Instruct_v2
 else
   echo "!! 32B did not fit, falling back to 14B"
-  uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-14B-Instruct --load-4bit --prompt v2 --batch 4
+  uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-14B-Instruct --load-4bit --batch 4
   big=Qwen2.5-14B-Instruct_v2
 fi
 

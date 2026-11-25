@@ -1,6 +1,0 @@
-# Item -> user language: bge-m3 on the whole post vs each clip's best LLM-written pseudo-request.
-name: audio_d2q_max
-task: audio
-method: fusion
-caption_tag: Qwen2-Audio-7B-Instruct_v1
-features: [d2q_max]

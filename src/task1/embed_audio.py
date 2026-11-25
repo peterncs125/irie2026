@@ -1,7 +1,7 @@
 """Embed every corpus clip window by window with an audio-text model. Cached and resumable.
 
     uv run python -m src.task1.embed_audio                          # LAION-CLAP, all clips
-    uv run python -m src.task1.embed_audio --tag peav_base_w30      # Meta PE-AV
+    uv run python -m src.task1.embed_audio --tag peav_large_w30     # Meta PE-AV
     uv run python -m src.task1.embed_audio --limit 20               # quick smoke test
 
 Each clip is cut into consecutive windows of the model's window length (audio_models.py).

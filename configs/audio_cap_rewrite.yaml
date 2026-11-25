@@ -1,7 +1,0 @@
-# User -> item language: bge-m3 on the LLM rewrite of the post vs the clip captions.
-name: audio_cap_rewrite
-task: audio
-method: fusion
-caption_tag: Qwen2-Audio-7B-Instruct_v1
-rewrite_tag: Qwen2.5-7B-Instruct_v1
-features: [cap_rewrite]

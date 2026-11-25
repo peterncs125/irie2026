@@ -1,4 +1,4 @@
-"""Score every clip for a query from CLAP embeddings, and embed query text (cached)."""
+"""Score every clip for a query from audio-text embeddings, and embed query text (cached)."""
 import pickle
 
 import numpy as np
@@ -17,58 +17,21 @@ class ClipIndex:
     def __init__(self, window_embs):
         self.ids = list(window_embs)
         mats = [window_embs[s] for s in self.ids]
-        self.matrix = np.concatenate(mats)  # (n_windows, D), rows are L2-normalised by CLAP
+        self.matrix = np.concatenate(mats)  # (n_windows, D), rows are L2-normalised
         self.starts = np.cumsum([0] + [len(m) for m in mats[:-1]])
         self.counts = np.array([len(m) for m in mats])
 
     def clip_scores(self, query_embs):
         """query_embs: (n_pieces, D) -> (n_clips,) cosine-similarity scores.
 
-        A clip scores as its best-matching 10 s window (the requested sound is often only
+        A clip scores as its best-matching window (the requested sound is often only
         one part of a long recording); a query with several text pieces averages them.
         """
         sims = query_embs @ self.matrix.T  # (n_pieces, n_windows)
         return np.maximum.reduceat(sims, self.starts, axis=1).mean(axis=0)
 
-    def feedback_scores(self, query_embs, first_scores, k):
-        """Pseudo-relevance feedback: (n_clips,) similarity to the sound of the top-k clips.
-
-        Assumes the first ranking's top k are mostly right, and searches again by audio:
-        from each top clip take the window that best matches the query (the part that
-        made it rank high), average those windows, and score every clip against that
-        average. Clips that sound like the top results then rise even if the text
-        described them poorly.
-        """
-        query = query_embs.mean(axis=0)
-        windows = []
-        for c in np.argsort(-first_scores)[:k]:
-            w = self.matrix[self.starts[c]:self.starts[c] + self.counts[c]]
-            windows.append(w[np.argmax(w @ query)])
-        centroid = np.mean(windows, axis=0)
-        return self.clip_scores((centroid / np.linalg.norm(centroid))[None])
-
     def top_k(self, scores, k=10):
         return [self.ids[i] for i in np.argsort(-scores)[:k]]
-
-
-def zscore(x):
-    return (x - x.mean()) / (x.std() + 1e-9)
-
-
-def with_feedback(index, query_embs, first_scores, k, beta):
-    """Mix first-pass and feedback scores: (1 - beta) * first + beta * feedback, z-scored."""
-    fb = index.feedback_scores(query_embs, first_scores, k)
-    return (1 - beta) * zscore(first_scores) + beta * zscore(fb)
-
-
-def query_texts(queries, text_mode, rewrite_tag=None):
-    """{query_id: [text piece, ...]} as fed to the text encoder for this text mode."""
-    rewrites = None
-    if text_mode.startswith("rewrite"):
-        from src.task1.rewrite import load_rewrites
-        rewrites = load_rewrites(rewrite_tag)
-    return {r.query_id: query_pieces(r.title, r.query, text_mode, rewrites[r.query_id] if rewrites else None)
-            for r in queries.itertuples()}
 
 
 def embed_queries(queries, text_mode, tag, rewrite_tag=None):

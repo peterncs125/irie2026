@@ -1,6 +1,0 @@
-# Text-to-text only: bge-m3 on the whole post vs Qwen2-Audio captions of each clip.
-name: audio_caption_post
-task: audio
-method: fusion
-caption_tag: Qwen2-Audio-7B-Instruct_v1
-features: [cap_post]
