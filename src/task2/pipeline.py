@@ -25,6 +25,9 @@ def run(cfg):
         elif method == "transcript":
             from src.task2.transcript_index import scores
             out[split] = top_k(scores(queries, video_ids, cfg["whisper_model"]), video_ids, queries.query_id)
+        elif method == "frames":
+            from src.task2.frames import scores
+            out[split] = top_k(scores(queries, video_ids), video_ids, queries.query_id)
         else:
             raise ValueError(f"unknown task2 method: {method}")
     return out
