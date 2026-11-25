@@ -35,6 +35,7 @@ bash scripts/audio_pretrain.sh                   # Task 1: pre-train on LLM pseu
 bash scripts/audio_better_captions.sh            # Task 1: compare stronger captioners on a small gate set
 bash scripts/audio_diversity.sh                  # Task 1: more audio models and captioners in the fusion
 bash scripts/audio_simplify.sh                   # Task 1: smaller fusion; what each score contributes
+bash scripts/audio_experts.sh                    # Task 1: "use" captions and a second text matcher
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings
@@ -95,5 +96,6 @@ Older exploration code (re-ranking, sentence chunking, etc.) lives at git tag `v
 | [Qwen2-Audio-7B-Instruct](https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct) | Apache 2.0 | clip captions |
 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | Apache 2.0 | query rewrites, pseudo-requests |
 | [bge-m3](https://huggingface.co/BAAI/bge-m3) | MIT | text embeddings |
+| [Qwen3-Embedding-4B](https://huggingface.co/Qwen/Qwen3-Embedding-4B) | Apache 2.0 | second text embedder for caption matching |
 | [faster-whisper large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) | MIT | video transcripts |
 | [RWS-Bench](https://huggingface.co/datasets/jingjin412/rws-bench-corpus) | per-clip CC (`data/audio/ATTRIBUTION.csv`); labels CC BY-NC 4.0 | Task 1 data |

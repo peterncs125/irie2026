@@ -5,6 +5,7 @@ Every feature is a (n_queries, n_clips) array. Available names:
     clap_rewrite_tq    CLAP: LLM captions + title/body pieces vs best window (needs rewrite_tag)
     cap_post           bge-m3: whole post vs the clip's generated captions (needs caption_tag)
     cap_rewrite        bge-m3: LLM rewrite vs the clip's captions (needs rewrite_tag, caption_tag)
+    qcap_post, qcap_rewrite   the same two with Qwen3-Embedding-4B instead of bge-m3
     d2q_max            bge-m3: whole post vs the clip's best-matching pseudo-request
                        (doc2query.py; needs caption_tag, optional d2q_tag)
     d2q_mean           same, averaged over the clip's pseudo-requests
@@ -61,13 +62,13 @@ class FeatureBuilder:
         embs, index = self._clap_queries(queries, mode, tag), self._index(tag)
         return np.stack([index.clip_scores(embs[q]) for q in queries.query_id])
 
-    def _caption_docs(self, tag=None):
-        tag = tag or self.cfg["caption_tag"]
-        if tag not in self._cap_docs:
+    def _caption_docs(self, tag=None, embedder=None):
+        from src.task1.caption_index import DEFAULT_EMBEDDER, embed_clip_docs
+        tag, embedder = tag or self.cfg["caption_tag"], embedder or DEFAULT_EMBEDDER
+        if (tag, embedder) not in self._cap_docs:
             from src.task1.caption_audio import load_captions
-            from src.task1.caption_index import embed_clip_docs
-            self._cap_docs[tag] = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
-        return self._cap_docs[tag]
+            self._cap_docs[(tag, embedder)] = embed_clip_docs(load_captions(self.clip_ids, tag), tag, embedder)
+        return self._cap_docs[(tag, embedder)]
 
     def _d2q_scores(self, queries):
         """(max, mean) over each clip's pseudo-requests of their similarity to the post."""
@@ -79,8 +80,9 @@ class FeatureBuilder:
         matrix, owner = self._d2q
         return max_and_mean_per_clip(self._bge_queries(queries, "post") @ matrix.T, owner)
 
-    def _bge_queries(self, queries, kind):
-        from src.task1.caption_index import embed_query_texts, post_text
+    def _bge_queries(self, queries, kind, embedder=None):
+        from src.task1.caption_index import DEFAULT_EMBEDDER, embed_query_texts, post_text
+        embedder = embedder or DEFAULT_EMBEDDER
         if kind == "post":
             texts = {r.query_id: post_text(r.title, r.query) for r in queries.itertuples()}
         else:
@@ -88,7 +90,7 @@ class FeatureBuilder:
             rw = load_rewrites(self.cfg["rewrite_tag"])
             texts = {q: " ".join(rw[q]) for q in queries.query_id}
             kind = f"rewrite_{self.cfg['rewrite_tag']}"
-        return embed_query_texts(texts, kind)
+        return embed_query_texts(texts, kind, embedder)
 
     def _reference(self, queries):
         from src.task1.reference import ReferenceScorer, clip_vectors
@@ -157,10 +159,12 @@ class FeatureBuilder:
                 out[name] = self._clap(queries, "title_query")
             elif name == "clap_rewrite_tq":
                 out[name] = self._clap(queries, "rewrite+title_query")
-            elif name.partition(":")[0] in ("cap_post", "cap_rewrite"):
+            elif name.partition(":")[0] in ("cap_post", "cap_rewrite", "qcap_post", "qcap_rewrite"):
+                from src.task1.caption_index import DEFAULT_EMBEDDER, QWEN3_EMBEDDER
                 kind, _, ctag = name.partition(":")
-                q = self._bge_queries(queries, "post" if kind == "cap_post" else "rewrite")
-                out[name] = q @ self._caption_docs(ctag or None).T
+                emb = QWEN3_EMBEDDER if kind.startswith("q") else DEFAULT_EMBEDDER
+                q = self._bge_queries(queries, "post" if kind.endswith("post") else "rewrite", emb)
+                out[name] = q @ self._caption_docs(ctag or None, emb).T
             elif name in ("d2q_max", "d2q_mean"):
                 mx, mean = self._d2q_scores(queries)
                 out[name] = mx if name == "d2q_max" else mean

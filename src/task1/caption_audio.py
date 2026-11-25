@@ -32,15 +32,25 @@ from src.paths import CACHE
 from src.task1 import data
 
 DEFAULT_MODEL = "Qwen/Qwen2-Audio-7B-Instruct"
-PROMPT_VERSION = "v1"  # bump when PROMPT changes so old captions are not reused
+PROMPT_VERSION = "v1"  # default prompt version (a key of PROMPTS); part of the cache tag
 SR = 16000             # sample rate of the Whisper-style audio encoders these models use
 SEG_S = 30             # longest audio the models take in one go
 MAX_SEGMENTS = 3
 GATE_QUERIES = 100     # --subset gate: relevant clips of the first 100 train queries
 
-PROMPT = ("Describe the sounds in this audio clip in one or two sentences: what is making the sound, "
-          "what is happening, and its character (for example pitch, texture, rhythm, loudness, "
-          "environment). If there is music or speech, say so and describe its style or mood.")
+# Never edit a prompt that has cached captions; add a new version instead.
+PROMPTS = {
+    # What is heard: source, action, acoustic character.
+    "v1": ("Describe the sounds in this audio clip in one or two sentences: what is making the sound, "
+           "what is happening, and its character (for example pitch, texture, rhythm, loudness, "
+           "environment). If there is music or speech, say so and describe its style or mood."),
+    # How people who search for sounds would name and use it: forum requests describe
+    # purpose and context ("a horror riser", "a UI click") more than acoustics.
+    "use": ("Listen to this sound. In one or two sentences, say what a sound designer or video editor "
+            "would call this sound and what they would use it for, for example a kind of scene, game "
+            "event, transition, interface action or mood. Mention the sound source if it is clear."),
+}
+PROMPT = PROMPTS["v1"]
 
 
 def caption_tag(model_name=DEFAULT_MODEL, version=PROMPT_VERSION):
@@ -92,7 +102,7 @@ def _device_map():
 
 
 class Qwen2AudioCaptioner:
-    def __init__(self, name, load_4bit):
+    def __init__(self, name, load_4bit, prompt=PROMPT):
         from transformers import AutoProcessor, Qwen2AudioForConditionalGeneration
         self.processor = AutoProcessor.from_pretrained(name)
         self.processor.tokenizer.padding_side = "left"  # generated tokens follow each prompt directly
@@ -100,7 +110,7 @@ class Qwen2AudioCaptioner:
             name, dtype="auto", device_map=_device_map(), **_quantisation(load_4bit))
         require_gpu_placement(self.model, name)
         conversation = [{"role": "user", "content": [{"type": "audio", "audio_url": "clip"},
-                                                     {"type": "text", "text": PROMPT}]}]
+                                                     {"type": "text", "text": prompt}]}]
         self.prompt = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
 
     def caption(self, waves):
@@ -116,7 +126,7 @@ class Qwen3OmniCaptioner:
 
     MAX_TOKENS = 200  # its captions can run to paragraphs; ~150 words keeps the key content
 
-    def __init__(self, name, load_4bit):
+    def __init__(self, name, load_4bit, prompt=None):  # takes no prompt
         from transformers import Qwen3OmniMoeForConditionalGeneration, Qwen3OmniMoeProcessor
         self.processor = Qwen3OmniMoeProcessor.from_pretrained(name)
         self.processor.tokenizer.padding_side = "left"
@@ -142,8 +152,9 @@ class Qwen3OmniCaptioner:
 class AudioFlamingo3Captioner:
     """Prompted like Qwen2-Audio; its chat template reads audio from a file path."""
 
-    def __init__(self, name, load_4bit):
+    def __init__(self, name, load_4bit, prompt=PROMPT):
         from transformers import AudioFlamingo3ForConditionalGeneration, AutoProcessor
+        self.prompt = prompt
         self.processor = AutoProcessor.from_pretrained(name)
         # The checkpoint is stored in float32 (~34 GB), so dtype="auto" would not fit a 20 GB GPU
         # and accelerate would silently offload most layers to the CPU, making captioning hours
@@ -159,7 +170,7 @@ class AudioFlamingo3Captioner:
         for w in waves:  # one at a time: the template loads each audio from its own file
             with tempfile.NamedTemporaryFile(suffix=".wav") as f:
                 sf.write(f.name, w, SR)
-                conversation = [{"role": "user", "content": [{"type": "text", "text": PROMPT},
+                conversation = [{"role": "user", "content": [{"type": "text", "text": self.prompt},
                                                              {"type": "audio", "path": f.name}]}]
                 inputs = self.processor.apply_chat_template(
                     conversation, tokenize=True, add_generation_prompt=True, return_dict=True)
@@ -183,6 +194,7 @@ CAPTIONERS = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=DEFAULT_MODEL, choices=sorted(CAPTIONERS))
+    ap.add_argument("--prompt", default="v1", choices=sorted(PROMPTS), help="caption prompt version")
     ap.add_argument("--load-4bit", action="store_true", help="load the model in 4-bit (bitsandbytes)")
     ap.add_argument("--subset", choices=["all", "gate"], default="all",
                     help="gate: only the relevant clips of the first 100 train queries")
@@ -191,7 +203,7 @@ def main():
     ap.add_argument("--batch", type=int, default=2, help="segments per forward pass")
     args = ap.parse_args()
 
-    out = cache_dir(caption_tag(args.model))
+    out = cache_dir(caption_tag(args.model, args.prompt))
     out.mkdir(parents=True, exist_ok=True)
     corpus = data.load_corpus()
     if args.subset == "gate":
@@ -202,7 +214,7 @@ def main():
     if todo.empty:
         return
 
-    model = CAPTIONERS[args.model](args.model, args.load_4bit)
+    model = CAPTIONERS[args.model](args.model, args.load_4bit, PROMPTS[args.prompt])
 
     # Work list of (sound_id, start_s); clips are written once all their segments are done.
     n_segments = {r.sound_id: len(segment_starts(r.duration_s)) for r in todo.itertuples()}
