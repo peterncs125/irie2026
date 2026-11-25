@@ -1,0 +1,34 @@
+# Same as audio_final.yaml without the CLAP music/speech model (11 scores instead of 14).
+# The two CLAP checkpoints largely overlap; removing this one cost -0.006 nDCG@10 on train
+# (p = 0.35) in the group ablations, for one audio model less to embed.
+# Task 1 final method: three mechanisms, combined by a logistic regression (ltr.py).
+#   1. Read the request: an LLM rewrites the post into a short sound description (rewrite_tag);
+#      every expert scores the rewrite, and the rewrite + original post.
+#   2. Several experts: two audio-text models score the audio itself; text matching against
+#      the captions of two audio captioners.
+#   3. Learn from the labels: an adapter per audio model nudges the query towards the audio
+#      people accepted. The combiner's weights are learned too; train scores are out-of-fold.
+name: audio_final_no_msa
+task: audio
+method: fusion
+rewrite_tag: Qwen2.5-7B-Instruct_v2
+adapter:
+  lam: 10
+features:
+  # 1+2+3: each audio model scores the rewrite, the rewrite + post, and the adapted query
+  - audio_rewrite@clap_fusion_w10
+  - audio_rewrite_post@clap_fusion_w10
+  - adapter@clap_fusion_w10
+  - audio_rewrite@peav_large_w30
+  - audio_rewrite_post@peav_large_w30
+  - adapter@peav_large_w30
+  # 2: post and rewrite matched against each captioner's captions
+  - caption_post:Qwen2-Audio-7B-Instruct_v1
+  - caption_rewrite:Qwen2-Audio-7B-Instruct_v1
+  - caption_post:audio-flamingo-3-hf_v1
+  - caption_rewrite:audio-flamingo-3-hf_v1
+  # clip length
+  - log_duration
+ltr:
+  C: 1.0
+  n_neg: 20
