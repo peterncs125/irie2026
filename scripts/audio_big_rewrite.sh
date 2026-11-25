@@ -4,7 +4,8 @@
 # weakest (queries mentioning media score 0.12 vs 0.27). Tries Qwen2.5-32B (~18-19 GB in
 # 4-bit, a tight fit) and falls back to Qwen2.5-14B; the load-time check stops a model
 # that does not fit instead of letting it run slowly.
-# Compared with the 7B rewrites in CLAP alone and in the compact fusion (audio_simplify.sh).
+# Compared with the 7B rewrites in CLAP alone and in final_base (created by audio_experts.sh;
+# it is rebuilt here if missing).
 #   bash scripts/audio_big_rewrite.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,16 +21,18 @@ else
 fi
 
 af3=audio-flamingo-3-hf_v1
-compact="clap_title_query,clap_rewrite_tq,cap_post,cap_rewrite,ref,log_duration,adapter,clap_rewrite@peav_large_w30,clap_rewrite_tq@peav_large_w30,clap_rewrite@clap_msa_w10,clap_rewrite_tq@clap_msa_w10,cap_post:$af3,cap_rewrite:$af3"
+compact="clap_title_query,clap_rewrite_tq,cap_post,cap_rewrite,adapter,clap_rewrite@peav_large_w30,clap_rewrite_tq@peav_large_w30,adapter@peav_large_w30,clap_rewrite@clap_msa_w10,clap_rewrite_tq@clap_msa_w10,adapter@clap_msa_w10,cap_post:$af3"
 
+latest() { ls -d runs/*_"$1"/ 2>/dev/null | tail -1; }
+[ -n "$(latest final_base)" ] || run configs/audio_fusion.yaml --set adapter.lam=10 --set "features=[$compact]" --set name=final_base
 run configs/audio_clap_rewrite_tq.yaml --set rewrite_tag=$big --set name=bigrw_clap_rewrite_tq
-run configs/audio_fusion.yaml --set adapter.lam=10 --set "features=[$compact]" --set rewrite_tag=$big --set name=bigrw_compact
+run configs/audio_fusion.yaml --set adapter.lam=10 --set "features=[$compact]" --set rewrite_tag=$big --set name=bigrw_final_base
 
 latest() { ls -d runs/*_"$1"/ | tail -1; }
 echo "== CLAP rewrite + post: bigger LLM vs 7B"
 uv run python -m src.significance "$(latest clap_fusion_w10_rewrite_v2_post)" "$(latest bigrw_clap_rewrite_tq)"
-echo "== Compact fusion: bigger LLM vs 7B"
-uv run python -m src.significance "$(latest simp_compact)" "$(latest bigrw_compact)"
+echo "== Final base fusion: bigger LLM vs 7B"
+uv run python -m src.significance "$(latest final_base)" "$(latest bigrw_final_base)"
 echo "== By query type (media-mentioning queries are where a bigger LLM should help)"
 uv run python -m src.task1.breakdown "$(latest clap_fusion_w10_rewrite_v2_post)" "$(latest bigrw_clap_rewrite_tq)" \
-  "$(latest simp_compact)" "$(latest bigrw_compact)"
+  "$(latest final_base)" "$(latest bigrw_final_base)"
