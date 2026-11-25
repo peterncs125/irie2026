@@ -34,6 +34,7 @@ bash scripts/audio_finetune.sh                   # Task 1: fine-tune CLAP's text
 bash scripts/audio_pretrain.sh                   # Task 1: pre-train on LLM pseudo-requests first
 bash scripts/audio_better_captions.sh            # Task 1: compare stronger captioners on a small gate set
 bash scripts/audio_diversity.sh                  # Task 1: more audio models and captioners in the fusion
+bash scripts/audio_simplify.sh                   # Task 1: smaller fusion; what each score contributes
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings

@@ -9,6 +9,7 @@ window length; cached clip embeddings live in cache/audio/<tag>/.
     clap_msa_w10        LAION-CLAP music_speech_audioset     10 s (larger HTSAT-base encoder,
                                                                    also trained on music/speech)
     clap_630k_w10       LAION-CLAP 630k (no AudioSet)        10 s (different training data)
+    clap_ma_w10         LAION-CLAP music_audioset            10 s (HTSAT-base, music + AudioSet)
     peav_{small,base,large}_w30   Meta PE-AV (facebook/pe-av-*)   30 s
 
 PE-AV reads long inputs (text up to 8,192 tokens, audio up to minutes), but windows keep
@@ -94,6 +95,7 @@ MODELS = {
     # and the music/speech checkpoints use the larger HTSAT-base audio encoder.
     "clap_msa_w10": lambda: LaionClap("music_speech_audioset_epoch_15_esc_89.98.pt", False, "HTSAT-base"),
     "clap_630k_w10": lambda: LaionClap("630k-best.pt", False, "HTSAT-tiny"),
+    "clap_ma_w10": lambda: LaionClap("music_audioset_epoch_15_esc_90.14.pt", False, "HTSAT-base"),
     "peav_small_w30": lambda: PeAv("facebook/pe-av-small"),
     "peav_base_w30": lambda: PeAv("facebook/pe-av-base"),
     "peav_large_w30": lambda: PeAv("facebook/pe-av-large"),
