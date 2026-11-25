@@ -63,6 +63,11 @@ def main():
     cfg = yaml.safe_load(open(args.config))
     for item in args.set:
         apply_override(cfg, item)
+    run_experiment(cfg)
+
+
+def run_experiment(cfg):
+    """Run one config end to end, log it under runs/, and return the run folder."""
     task = TASKS[cfg["task"]]
 
     rankings = run_pipeline(cfg)
@@ -93,6 +98,7 @@ def main():
                config=json.dumps(cfg, sort_keys=True))
     pd.DataFrame([row]).to_csv(summary, mode="a", header=not summary.exists(), index=False)
     print(f"saved to {out}")
+    return out
 
 
 if __name__ == "__main__":

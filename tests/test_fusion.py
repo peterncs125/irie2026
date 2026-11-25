@@ -113,3 +113,63 @@ def test_adapter_targets_use_best_matching_window_weighted_by_relevance():
     T = targets(Q, ["q1", "q2"], qrels, index)
     assert T[0] == pytest.approx(np.array([2, 0, 1]) / np.sqrt(5))  # a's x-window x2, plus b
     assert not T[1].any()  # no relevant clips -> zero target
+
+
+def test_feature_names_route_to_the_right_expert(monkeypatch):
+    """Each feature name calls the expert it names, with the right model and query text."""
+    import pandas as pd
+    from src.task1.features import FeatureBuilder
+
+    fb = FeatureBuilder({"features": [], "rewrite_tag": "rw"})
+    n = len(fb.clip_ids)
+    calls = []
+
+    def fake_audio(queries, mode, tag):
+        calls.append(("audio", mode, tag))
+        return np.zeros((len(queries), n))
+
+    def fake_adapter(queries, tag):
+        calls.append(("adapter", tag))
+        return np.zeros((len(queries), n))
+
+    monkeypatch.setattr(fb, "_audio", fake_audio)
+    monkeypatch.setattr(fb, "_adapter", fake_adapter)
+    monkeypatch.setattr(fb, "_text_queries", lambda q, kind: calls.append(("text", kind)) or np.zeros((len(q), 3)))
+    monkeypatch.setattr(fb, "_caption_docs", lambda tag: calls.append(("captions", tag)) or np.zeros((n, 3)))
+
+    queries = pd.DataFrame({"query_id": ["q1"], "title": ["t"], "query": ["p"]})
+    names = ["audio_rewrite@m1", "audio_rewrite_post@m2", "audio_post@m1", "adapter@m3",
+             "caption_post:c1", "caption_rewrite:c2", "log_duration"]
+    out = fb.build(queries, names)
+    assert list(out) == names and all(v.shape == (1, n) for v in out.values())
+    assert calls == [("audio", "rewrite", "m1"), ("audio", "rewrite+title_query", "m2"),
+                     ("audio", "title_query", "m1"), ("adapter", "m3"),
+                     ("text", "post"), ("captions", "c1"), ("text", "rewrite"), ("captions", "c2")]
+
+
+@pytest.mark.parametrize("name", ["audio_rewrite", "adapter", "caption_post", "clap_title_query"],
+                         ids=["audio_without_model", "adapter_without_model", "caption_without_captioner", "old_name"])
+def test_incomplete_or_old_feature_names_fail(name):
+    import pandas as pd
+    from src.task1.features import FeatureBuilder
+    with pytest.raises(ValueError, match="unknown feature"):
+        FeatureBuilder({"features": []}).build(pd.DataFrame({"query_id": ["q"], "title": ["t"], "query": ["p"]}), [name])
+
+
+def test_ablation_variants():
+    import yaml
+    from src.task1.ablations import variants
+    cfg = yaml.safe_load(open("configs/audio_final.yaml"))
+    v = {name: c["features"] for name, (_, _, c) in variants(cfg).items()}
+    full = v["full"]
+    assert full == cfg["features"]
+    # No rewrite: every audio score reads the post, rewrite caption scores are gone, nothing else changes.
+    assert not any("rewrite" in f for f in v["no_rewrite"])
+    assert {f for f in v["no_rewrite"] if f.startswith("audio_post@")} == \
+        {f"audio_post@{t}" for t in ("clap_fusion_w10", "clap_msa_w10", "peav_large_w30")}
+    assert variants(cfg)["no_rewrite"][2]["adapter"]["text_mode"] == "title_query"
+    assert set(v["only_clap"]) == {f for f in full if f.endswith("@clap_fusion_w10")} | {"reference", "log_duration"}
+    assert not any(f.endswith("@peav_large_w30") for f in v["without_peav_large_w30"])
+    assert len(v["without_peav_large_w30"]) == len(full) - 3
+    assert not any(f.startswith(("adapter@", "reference")) for f in v["without_label_scores"])
+    assert cfg["features"] == full  # building variants must not change the config itself

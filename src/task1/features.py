@@ -1,97 +1,62 @@
 """Per-(query, clip) scores ("features") that the learned fusion combines.
 
-Every feature is a (n_queries, n_clips) array. Available names:
-    clap_title_query   CLAP: title + body text vs best 10 s window
-    clap_rewrite_tq    CLAP: LLM captions + title/body pieces vs best window (needs rewrite_tag)
-    cap_post           bge-m3: whole post vs the clip's generated captions (needs caption_tag)
-    cap_rewrite        bge-m3: LLM rewrite vs the clip's captions (needs rewrite_tag, caption_tag)
-    ref                reference audio from similar train queries (see reference.py)
-    adapter            CLAP score of the learned adapted query vector (adapter.py;
-                       adapter.lam), out-of-fold for train queries
-    log_duration       log clip length; lets the model learn a length preference
+Every feature is a (n_queries, n_clips) array. Names say which expert produces the score:
 
-A CLAP-style score or the adapter can use another audio model by adding "@<audio_tag>", e.g.
-clap_rewrite_tq@peav_large_w30 or adapter@clap_msa_w10 (audio tags in audio_models.py); its
-embeddings must be cached. "clap_rewrite@<audio_tag>" scores the LLM rewrite alone.
-A caption score can use another captioner by adding ":<caption_tag>", e.g.
-cap_post:audio-flamingo-3-hf_v1; without it, the config's caption_tag is used.
+    audio_rewrite@<audio_tag>       audio-text model: LLM rewrite vs the clip's best window
+    audio_rewrite_post@<audio_tag>  same with the rewrite and the post as two text pieces
+    audio_post@<audio_tag>          same with the post only (title + body; used in ablations)
+    adapter@<audio_tag>             same model, query moved by the learned adapter (adapter.py),
+                                    out-of-fold for train queries
+    caption_post:<caption_tag>      bge-m3: whole post vs the clip's captions from that captioner
+    caption_rewrite:<caption_tag>   bge-m3: LLM rewrite vs those captions
+    reference                       clips relevant to similar train queries (reference.py)
+    log_duration                    log clip length
+
+Audio tags are listed in audio_models.py, caption tags come from caption_audio.py
+(e.g. Qwen2-Audio-7B-Instruct_v1). The LLM rewrite used everywhere is cfg["rewrite_tag"].
 """
 import numpy as np
 
 from src.task1 import data
 
+AUDIO_MODES = {"audio_rewrite": "rewrite", "audio_rewrite_post": "rewrite+title_query",
+               "audio_post": "title_query"}
+
 
 class FeatureBuilder:
     def __init__(self, cfg):
-        from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
-        from src.task1.rank import ClipIndex
-
         self.cfg = cfg
-        self.audio_tag = cfg.get("audio_tag", DEFAULT_TAG)
         self.corpus = data.load_corpus()
         self.clip_ids = self.corpus.sound_id.tolist()
-        self.index = ClipIndex(load_window_embeddings(self.clip_ids, self.audio_tag))
-        self._ref = None
-        self._cap_docs = {}
-        self._indices = {self.audio_tag: self.index}
+        self._indices, self._cap_docs, self._ref = {}, {}, None
 
     # --- helpers -----------------------------------------------------------------
 
-    def _clap_queries(self, queries, mode, tag=None):
-        from src.task1.rank import embed_queries
-        return embed_queries(queries, mode, tag or self.audio_tag, self.cfg.get("rewrite_tag"))
-
     def _index(self, tag):
+        """Cached window embeddings of every clip for one audio model."""
         if tag not in self._indices:
             from src.task1.embed_audio import load_window_embeddings
             from src.task1.rank import ClipIndex
             self._indices[tag] = ClipIndex(load_window_embeddings(self.clip_ids, tag))
         return self._indices[tag]
 
-    def _clap(self, queries, mode, tag=None):
-        tag = tag or self.audio_tag
-        embs, index = self._clap_queries(queries, mode, tag), self._index(tag)
+    def _query_embs(self, queries, mode, tag):
+        from src.task1.rank import embed_queries
+        return embed_queries(queries, mode, tag, self.cfg.get("rewrite_tag"))
+
+    def _audio(self, queries, mode, tag):
+        embs, index = self._query_embs(queries, mode, tag), self._index(tag)
         return np.stack([index.clip_scores(embs[q]) for q in queries.query_id])
 
-    def _caption_docs(self, tag=None):
-        from src.task1.caption_index import embed_clip_docs
-        tag = tag or self.cfg["caption_tag"]
-        if tag not in self._cap_docs:
-            from src.task1.caption_audio import load_captions
-            self._cap_docs[tag] = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
-        return self._cap_docs[tag]
-
-    def _bge_queries(self, queries, kind):
-        from src.task1.caption_index import embed_query_texts, post_text
-        if kind == "post":
-            texts = {r.query_id: post_text(r.title, r.query) for r in queries.itertuples()}
-        else:
-            from src.task1.rewrite import load_rewrites
-            rw = load_rewrites(self.cfg["rewrite_tag"])
-            texts = {q: " ".join(rw[q]) for q in queries.query_id}
-            kind = f"rewrite_{self.cfg['rewrite_tag']}"
-        return embed_query_texts(texts, kind)
-
-    def _reference(self, queries):
-        from src.task1.reference import ReferenceScorer, clip_vectors
-        ref_cfg = self.cfg.get("reference", {})
-        if self._ref is None:
-            train = data.load_queries("train")
-            self._ref = ReferenceScorer(train.query_id, self._bge_queries(train, "post"), data.load_qrels(),
-                                        self.clip_ids, clip_vectors(self.index), ref_cfg.get("k", 5))
-        embs = self._bge_queries(queries, "post")  # queries compared with bge-m3 on the whole post
-        return np.stack([self._ref.scores(q, e) for q, e in zip(queries.query_id, embs)])
-
-    def _adapter(self, queries, tag=None):
+    def _adapter(self, queries, tag):
         from src.task1.adapter import adapted_vectors
-        tag = tag or self.audio_tag
-        index = self._index(tag)
-        train = data.load_queries("train")
-        mode = "rewrite+title_query"
+        index, train = self._index(tag), data.load_queries("train")
+        # The adapter starts from the same query text as audio_rewrite_post; the ablation
+        # without the LLM rewrite sets adapter.text_mode to title_query.
+        mode = self.cfg.get("adapter", {}).get("text_mode", "rewrite+title_query")
         ids = {"train": train.query_id.tolist(), "other": queries.query_id.tolist()}
-        embs = {"train": self._clap_queries(train, mode, tag), "other": self._clap_queries(queries, mode, tag)}
-        vecs = adapted_vectors(index, embs, ids, data.load_qrels(),
-                               self.cfg.get("adapter", {}).get("lam", 10.0))
+        embs = {"train": self._query_embs(train, mode, tag), "other": self._query_embs(queries, mode, tag)}
+        vecs = adapted_vectors(index, embs, ids, data.load_qrels(), self.cfg.get("adapter", {}).get("lam", 10.0))
         if set(ids["other"]) <= set(ids["train"]):  # train queries: use the out-of-fold vectors
             row = {q: i for i, q in enumerate(ids["train"])}
             v = vecs["train"][[row[q] for q in ids["other"]]]
@@ -99,37 +64,54 @@ class FeatureBuilder:
             v = vecs["other"]
         return np.stack([index.clip_scores(x[None]) for x in v])
 
+    def _text_queries(self, queries, kind):
+        """bge-m3 embeddings of the whole post or of the LLM rewrite."""
+        from src.task1.caption_index import embed_query_texts, post_text
+        if kind == "post":
+            return embed_query_texts({r.query_id: post_text(r.title, r.query) for r in queries.itertuples()}, "post")
+        from src.task1.rewrite import load_rewrites
+        rw = load_rewrites(self.cfg["rewrite_tag"])
+        return embed_query_texts({q: " ".join(rw[q]) for q in queries.query_id}, f"rewrite_{self.cfg['rewrite_tag']}")
+
+    def _caption_docs(self, tag):
+        if tag not in self._cap_docs:
+            from src.task1.caption_audio import load_captions
+            from src.task1.caption_index import embed_clip_docs
+            self._cap_docs[tag] = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
+        return self._cap_docs[tag]
+
+    def _reference(self, queries):
+        from src.task1.reference import ReferenceScorer, clip_vectors
+        if self._ref is None:
+            # Clips are compared by their audio in one fixed model (default: the main CLAP), so
+            # the score does not change when an ablation removes other audio models.
+            tag = self.cfg.get("reference", {}).get("audio_tag", "clap_fusion_w10")
+            train = data.load_queries("train")
+            self._ref = ReferenceScorer(train.query_id, self._text_queries(train, "post"), data.load_qrels(),
+                                        self.clip_ids, clip_vectors(self._index(tag)),
+                                        self.cfg.get("reference", {}).get("k", 5))
+        embs = self._text_queries(queries, "post")  # queries compared with bge-m3 on the whole post
+        return np.stack([self._ref.scores(q, e) for q, e in zip(queries.query_id, embs)])
+
     # --- public --------------------------------------------------------------------
 
     def build(self, queries, names):
         """{name: (len(queries), n_clips)} for the requested feature names."""
         out = {}
         for name in names:
-            base, _, tag = name.partition("@")
-            if tag:
-                modes = {"clap_title_query": "title_query", "clap_rewrite_tq": "rewrite+title_query",
-                         "clap_rewrite": "rewrite"}
-                if base == "adapter":
-                    out[name] = self._adapter(queries, tag)
-                elif base in modes:
-                    out[name] = self._clap(queries, modes[base], tag)
-                else:
-                    raise ValueError(f"@<audio_tag> works only with adapter and {sorted(modes)}, not {base}")
-            elif name == "clap_title_query":
-                out[name] = self._clap(queries, "title_query")
-            elif name == "clap_rewrite_tq":
-                out[name] = self._clap(queries, "rewrite+title_query")
-            elif name.partition(":")[0] in ("cap_post", "cap_rewrite"):
-                kind, _, ctag = name.partition(":")
-                q = self._bge_queries(queries, "post" if kind == "cap_post" else "rewrite")
-                out[name] = q @ self._caption_docs(ctag or None).T
-            elif name == "ref":
+            base, _, audio_tag = name.partition("@")
+            kind, _, caption_tag = name.partition(":")
+            if base in AUDIO_MODES and audio_tag:
+                out[name] = self._audio(queries, AUDIO_MODES[base], audio_tag)
+            elif base == "adapter" and audio_tag:
+                out[name] = self._adapter(queries, audio_tag)
+            elif kind in ("caption_post", "caption_rewrite") and caption_tag:
+                q = self._text_queries(queries, "post" if kind == "caption_post" else "rewrite")
+                out[name] = q @ self._caption_docs(caption_tag).T
+            elif name == "reference":
                 out[name] = self._reference(queries)
-            elif name == "adapter":
-                out[name] = self._adapter(queries)
             elif name == "log_duration":
-                dur = np.log1p(self.corpus.duration_s.to_numpy())
-                out[name] = np.tile(dur, (len(queries), 1))
+                out[name] = np.tile(np.log1p(self.corpus.duration_s.to_numpy()), (len(queries), 1))
             else:
-                raise ValueError(f"unknown feature: {name}")
+                raise ValueError(f"unknown feature {name!r}; see the list at the top of features.py")
         return out

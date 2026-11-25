@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# One-off setup on a GPU machine: the audio data, then every slow step whose output is cached
+# under cache/. Each step skips work already done, so the script can be re-run after an
+# interruption. Expects data/audio/ and data/video/ from Kaggle (see README).
+#   bash scripts/setup.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Lets PyTorch reuse fragmented GPU memory; the 7B models leave little headroom on 20 GB.
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+uv sync
+uv run python -c "from src.device import pick_device; print('device:', pick_device())"
+
+# Task 1 audio (3.1 GB, verified by checksum). download_corpus.py deletes its shards after
+# extracting, so a re-run would fetch everything again; skip it once all clips are present.
+if [ "$(ls data/audio/audio 2>/dev/null | wc -l)" -lt 2239 ]; then
+  python3 data/audio/download_corpus.py
+fi
+
+# Task 1: the three audio-text models embed every clip window by window.
+for tag in clap_fusion_w10 clap_msa_w10 peav_large_w30; do
+  uv run python -m src.task1.embed_audio --tag $tag
+done
+# Task 1: two audio captioners describe every clip.
+uv run python -m src.task1.caption_audio --model Qwen/Qwen2-Audio-7B-Instruct
+uv run python -m src.task1.caption_audio --model nvidia/audio-flamingo-3-hf --batch 1
+# Task 1: an LLM rewrites every query into a short sound description.
+uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-7B-Instruct
+
+# Task 2: speech transcripts.
+uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"
