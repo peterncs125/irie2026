@@ -1,0 +1,4 @@
+name: video_transcript
+task: video
+method: transcript
+whisper_model: large-v3

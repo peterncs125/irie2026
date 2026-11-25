@@ -26,7 +26,7 @@ def _embedder(name):
     return _models[name]
 
 
-def _cached_embed(key, texts_by_id, embedder):
+def cached_embed(key, texts_by_id, embedder):
     """{id: L2-normalised vector}, computing only ids missing from cache/text/<key>.pkl."""
     path = CACHE / "text" / f"{key}.pkl"
     cached = pickle.loads(path.read_bytes()) if path.exists() else {}
@@ -43,12 +43,12 @@ def _cached_embed(key, texts_by_id, embedder):
 def embed_clip_docs(captions, caption_tag, embedder=DEFAULT_EMBEDDER):
     """captions: {sound_id: [caption, ...]} -> (n_clips, D) in the same order."""
     docs = {s: " ".join(c) for s, c in captions.items()}
-    return _cached_embed(f"{embedder.split('/')[-1]}_captions_{caption_tag}", docs, embedder)
+    return cached_embed(f"{embedder.split('/')[-1]}_captions_{caption_tag}", docs, embedder)
 
 
 def embed_query_texts(texts_by_qid, kind, embedder=DEFAULT_EMBEDDER):
     """texts_by_qid: {query_id: text}; kind names the text variant for the cache key."""
-    return _cached_embed(f"{embedder.split('/')[-1]}_queries_{kind}", texts_by_qid, embedder)
+    return cached_embed(f"{embedder.split('/')[-1]}_queries_{kind}", texts_by_qid, embedder)
 
 
 def post_text(title, query):
