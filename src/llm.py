@@ -6,18 +6,24 @@ import torch
 from src.device import pick_device, require_gpu_placement
 
 
-def load_chat_model(name):
+def load_chat_model(name, load_4bit=False):
     """(tokenizer, model) ready for batched generation.
 
     Left padding makes the generated tokens follow each prompt directly in a batch.
     device_map="auto" spreads the model over the available GPUs; pick_device() rules out
-    GPUs this PyTorch build cannot run on.
+    GPUs this PyTorch build cannot run on. load_4bit stores the weights in 4-bit
+    (bitsandbytes NF4), about a quarter of bf16, so a dense 32B model fits ~20 GB.
     """
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(name, padding_side="left")
     device_map = "auto" if pick_device() == "cuda" else "cpu"
-    model = AutoModelForCausalLM.from_pretrained(name, dtype="auto", device_map=device_map)
+    extra = {}
+    if load_4bit:
+        from transformers import BitsAndBytesConfig
+        extra["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                          bnb_4bit_compute_dtype=torch.bfloat16)
+    model = AutoModelForCausalLM.from_pretrained(name, dtype="auto", device_map=device_map, **extra)
     require_gpu_placement(model, name)
     return tok, model
 

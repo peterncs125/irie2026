@@ -3,6 +3,7 @@
     uv run python -m src.task1.rewrite                       # default model and prompt
     uv run python -m src.task1.rewrite --prompt v1           # an earlier prompt version
     uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-3B-Instruct --limit 5
+    uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-32B-Instruct --load-4bit
 
 CLAP was trained on short captions such as "a dog barks in the distance", while the
 queries are long posts full of context the encoder cannot use (and often cut off at
@@ -101,6 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--prompt", default=DEFAULT_PROMPT, choices=sorted(PROMPTS))
+    ap.add_argument("--load-4bit", action="store_true", help="4-bit weights, e.g. for a 32B model on 20 GB")
     ap.add_argument("--limit", type=int, help="only the first N queries per split")
     ap.add_argument("--batch", type=int, default=8)
     args = ap.parse_args()
@@ -113,7 +115,7 @@ def main():
     if todo.empty:
         return
 
-    tok, model = load_chat_model(args.model)
+    tok, model = load_chat_model(args.model, load_4bit=args.load_4bit)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     rows = list(todo.itertuples())

@@ -36,6 +36,7 @@ bash scripts/audio_better_captions.sh            # Task 1: compare stronger capt
 bash scripts/audio_diversity.sh                  # Task 1: more audio models and captioners in the fusion
 bash scripts/audio_simplify.sh                   # Task 1: smaller fusion; what each score contributes
 bash scripts/audio_experts.sh                    # Task 1: "use" captions and a second text matcher
+bash scripts/audio_big_rewrite.sh                # Task 1: query rewrites with a 32B LLM in 4-bit
 uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film refs / links
 uv run python -m src.significance runs/<a> runs/<b>   # is b really better than a? (paired test)
 bash scripts/audio_significance.sh               # significance of the main Task 1 findings
@@ -94,6 +95,7 @@ Older exploration code (re-ranking, sentence chunking, etc.) lives at git tag `v
 | [Qwen3-Omni-30B-A3B-Captioner](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Captioner) | Apache 2.0 | candidate clip captioner (4-bit) |
 | [Audio Flamingo 3](https://huggingface.co/nvidia/audio-flamingo-3-hf) | NVIDIA OneWay Noncommercial | candidate clip captioner |
 | [Qwen2-Audio-7B-Instruct](https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct) | Apache 2.0 | clip captions |
+| [Qwen2.5-32B-Instruct](https://huggingface.co/Qwen/Qwen2.5-32B-Instruct) / [14B](https://huggingface.co/Qwen/Qwen2.5-14B-Instruct) | Apache 2.0 | query rewrites with a bigger LLM (4-bit) |
 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | Apache 2.0 | query rewrites, pseudo-requests |
 | [bge-m3](https://huggingface.co/BAAI/bge-m3) | MIT | text embeddings |
 | [Qwen3-Embedding-4B](https://huggingface.co/Qwen/Qwen3-Embedding-4B) | Apache 2.0 | second text embedder for caption matching |
