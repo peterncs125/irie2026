@@ -72,12 +72,16 @@ Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/significance.p
 
 What each mechanism contributes (`bash scripts/audio_final.sh ablations`, paired tests vs the full method):
 
-| removed | change | p |
-|---|---|---|
-| 1. LLM rewrite (experts read only the post) | −0.040 | 0.0001 |
-| 2. all experts but CLAP | −0.112 | 0.0001 |
-| 2. PE-AV / caption matching / CLAP / CLAP music-speech | −0.035 / −0.024 / −0.015 / −0.011 | 0.0001 / 0.001 / 0.009 / 0.11 |
-| 3. adapters | −0.025 | 0.0004 |
+| removed | nDCG@10 | change | p |
+|---|---|---|---|
+| nothing (final method) | 0.346 | | |
+| 1. LLM rewrite (experts read only the post) | 0.301 | −0.045 | 0.0001 |
+| 2. all experts but CLAP | 0.226 | −0.120 | 0.0001 |
+| 2. PE-AV | 0.311 | −0.035 | 0.0001 |
+| 2. caption matching | 0.325 | −0.021 | 0.007 |
+| 2. CLAP | 0.337 | −0.010 | 0.09 |
+| 2. CLAP music/speech | 0.340 | −0.006 | 0.35 |
+| 3. adapters | 0.322 | −0.024 | 0.003 |
 
 Experiments that did not help (whole-post input, rewriting clips into user language, fine-tuning CLAP, feedback, LLM re-ranking, other models and prompts) are described in the report; their code is kept at git tags `v1-exploration` and `v2-exploration`.
 
