@@ -45,6 +45,10 @@ removes one group of scores and is compared with the full method on the same que
   score. PE-AV adds the most of any single expert, although alone it is weaker than CLAP
   (0.165 vs 0.188 with the rewrite): it catches what the others miss. The two CLAP versions
   can partly stand in for each other, so removing one at a time is not significant.
+  The variant without CLAP music/speech (`configs/audio_final_no_msa.yaml`, 11 scores) was
+  also submitted: Kaggle public 0.323 vs 0.345 for the full method. That gap is within the
+  public half's noise (about ±0.03 on ~100 queries), but it points the same way as on train,
+  so the full method stays the final one.
 - **Reading the request** with an LLM rewrite is worth +0.045.
 - **Learning from labels** through adapters is worth +0.024.
 
