@@ -7,5 +7,5 @@ __pycache__/
 data/
 cache/
 
-# Per-run artefacts; runs/summary.csv is kept so results are shared via git
-runs/*/
+# Run outputs (configs, scores, rankings, submissions); results are summarised in docs/
+runs/
