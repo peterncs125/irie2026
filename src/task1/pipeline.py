@@ -50,7 +50,7 @@ def run_clap(cfg):
 def run_fusion(cfg):
     """Learned combination of several scores per (query, clip) pair.
 
-    Config keys (besides those the features need: caption_tag, rewrite_tag, reference, adapter):
+    Config keys (besides those the features need: rewrite_tag, adapter):
       features   list of feature names (see features.py)
       ltr        optional {C, n_neg, folds, seed} for the logistic regression (ltr.py)
     Train rankings are out-of-fold; test rankings use a model fitted on all train queries.

@@ -36,14 +36,13 @@ Three mechanisms, combined by a logistic regression (`configs/audio_final.yaml`)
 
 1. **Read the request.** An LLM (Qwen2.5-7B) rewrites the long forum post into a short sound description. Every expert scores both the rewrite and the rewrite + original post.
 2. **Several experts.** Three audio–text models (LAION-CLAP, LAION-CLAP music/speech, Meta PE-AV) compare the request with each clip's audio, scoring a clip by its best-matching window. Two audio captioners (Qwen2-Audio, Audio Flamingo 3) describe every clip in words, and bge-m3 matches the post and the rewrite against those descriptions.
-3. **Learn from the labelled examples.** Per audio model, an adapter nudges the query towards the audio people accepted for similar requests; reference audio scores clips by similarity to clips relevant for similar train queries. The combiner's weights are learned too. Everything learned is evaluated out-of-fold: a train query is never scored by a model that saw its answers.
+3. **Learn from the labelled examples.** Per audio model, an adapter nudges the query towards the audio people accepted for similar requests. The combiner's weights are learned too. Everything learned is evaluated out-of-fold: a train query is never scored by a model that saw its answers.
 
 ```
 post ──► LLM rewrite ─┐
                       ├─► 3 audio-text models ──(+ adapter each)──┐
-clips ── audio ───────┘                                           ├─► 15 scores ─► logistic regression ─► ranking
-clips ──► 2 captioners ──► captions ──► bge-m3 text matching ─────┤
-train labels ──► reference audio ─────────────────────────────────┘
+clips ── audio ───────┘                                           ├─► 14 scores ─► logistic regression ─► ranking
+clips ──► 2 captioners ──► captions ──► bge-m3 text matching ─────┘
 ```
 
 | file (`src/task1/`) | role |
@@ -52,7 +51,7 @@ train labels ──► reference audio ─────────────�
 | `rewrite.py` | mechanism 1: post → short sound description |
 | `audio_models.py`, `embed_audio.py`, `clap.py`, `rank.py`, `text.py` | mechanism 2: audio-text models, clip embeddings, scoring |
 | `caption_audio.py`, `caption_index.py` | mechanism 2: clip captions, text matching against them |
-| `adapter.py`, `reference.py` | mechanism 3: learning from the labels |
+| `adapter.py` | mechanism 3: learning from the labels |
 | `features.py`, `ltr.py` | all scores by name; the combiner, trained out-of-fold |
 | `ablations.py` | removes one group of scores at a time and tests the difference |
 | `breakdown.py`, `data.py` | per-query-type scores; data loaders |
@@ -69,6 +68,16 @@ Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/significance.p
 | + adapter (mechanism 3) | 0.267 | |
 | + more experts: PE-AV, CLAP music/speech, Audio Flamingo 3 captions (mechanism 2) | 0.326 | 0.317 |
 | + an adapter per audio model | 0.349 | |
+| **final method** (`configs/audio_final.yaml`: uniform scores, no reference audio) | **0.346** | |
+
+What each mechanism contributes (`bash scripts/audio_final.sh ablations`, paired tests vs the full method):
+
+| removed | change | p |
+|---|---|---|
+| 1. LLM rewrite (experts read only the post) | −0.040 | 0.0001 |
+| 2. all experts but CLAP | −0.112 | 0.0001 |
+| 2. PE-AV / caption matching / CLAP / CLAP music-speech | −0.035 / −0.024 / −0.015 / −0.011 | 0.0001 / 0.001 / 0.009 / 0.11 |
+| 3. adapters | −0.025 | 0.0004 |
 
 Experiments that did not help (whole-post input, rewriting clips into user language, fine-tuning CLAP, feedback, LLM re-ranking, other models and prompts) are described in the report; their code is kept at git tags `v1-exploration` and `v2-exploration`.
 

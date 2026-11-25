@@ -168,8 +168,8 @@ def test_ablation_variants():
     assert {f for f in v["no_rewrite"] if f.startswith("audio_post@")} == \
         {f"audio_post@{t}" for t in ("clap_fusion_w10", "clap_msa_w10", "peav_large_w30")}
     assert variants(cfg)["no_rewrite"][2]["adapter"]["text_mode"] == "title_query"
-    assert set(v["only_clap"]) == {f for f in full if f.endswith("@clap_fusion_w10")} | {"reference", "log_duration"}
+    assert set(v["only_clap"]) == {f for f in full if f.endswith("@clap_fusion_w10")} | {"log_duration"}
     assert not any(f.endswith("@peav_large_w30") for f in v["without_peav_large_w30"])
     assert len(v["without_peav_large_w30"]) == len(full) - 3
-    assert not any(f.startswith(("adapter@", "reference")) for f in v["without_label_scores"])
+    assert not any(f.startswith("adapter@") for f in v["without_adapters"])
     assert cfg["features"] == full  # building variants must not change the config itself

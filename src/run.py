@@ -58,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
-                    help="override a config value, e.g. --set reference.k=10 (repeatable)")
+                    help="override a config value, e.g. --set adapter.lam=3 (repeatable)")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
     for item in args.set:

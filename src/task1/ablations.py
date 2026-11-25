@@ -49,9 +49,6 @@ def variants(cfg):
     for tag, label in AUDIO_MODELS.items():
         out[f"without_{tag}"] = ("2 several experts", f"without {label}", keep(lambda f, t=tag: not f.endswith(f"@{t}")))
     out["without_adapters"] = ("3 learn from labels", "no adapters", keep(lambda f: not f.startswith("adapter@")))
-    out["without_reference"] = ("3 learn from labels", "no reference audio", keep(lambda f: f != "reference"))
-    out["without_label_scores"] = ("3 learn from labels", "no adapters, no reference audio",
-                                   keep(lambda f: not f.startswith("adapter@") and f != "reference"))
     for name, (_, _, c) in out.items():
         c["name"] = f"ablation_{name}"
     return out

@@ -9,7 +9,6 @@ Every feature is a (n_queries, n_clips) array. Names say which expert produces t
                                     out-of-fold for train queries
     caption_post:<caption_tag>      bge-m3: whole post vs the clip's captions from that captioner
     caption_rewrite:<caption_tag>   bge-m3: LLM rewrite vs those captions
-    reference                       clips relevant to similar train queries (reference.py)
     log_duration                    log clip length
 
 Audio tags are listed in audio_models.py, caption tags come from caption_audio.py
@@ -28,7 +27,7 @@ class FeatureBuilder:
         self.cfg = cfg
         self.corpus = data.load_corpus()
         self.clip_ids = self.corpus.sound_id.tolist()
-        self._indices, self._cap_docs, self._ref = {}, {}, None
+        self._indices, self._cap_docs = {}, {}
 
     # --- helpers -----------------------------------------------------------------
 
@@ -80,19 +79,6 @@ class FeatureBuilder:
             self._cap_docs[tag] = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
         return self._cap_docs[tag]
 
-    def _reference(self, queries):
-        from src.task1.reference import ReferenceScorer, clip_vectors
-        if self._ref is None:
-            # Clips are compared by their audio in one fixed model (default: the main CLAP), so
-            # the score does not change when an ablation removes other audio models.
-            tag = self.cfg.get("reference", {}).get("audio_tag", "clap_fusion_w10")
-            train = data.load_queries("train")
-            self._ref = ReferenceScorer(train.query_id, self._text_queries(train, "post"), data.load_qrels(),
-                                        self.clip_ids, clip_vectors(self._index(tag)),
-                                        self.cfg.get("reference", {}).get("k", 5))
-        embs = self._text_queries(queries, "post")  # queries compared with bge-m3 on the whole post
-        return np.stack([self._ref.scores(q, e) for q, e in zip(queries.query_id, embs)])
-
     # --- public --------------------------------------------------------------------
 
     def build(self, queries, names):
@@ -108,8 +94,6 @@ class FeatureBuilder:
             elif kind in ("caption_post", "caption_rewrite") and caption_tag:
                 q = self._text_queries(queries, "post" if kind == "caption_post" else "rewrite")
                 out[name] = q @ self._caption_docs(caption_tag).T
-            elif name == "reference":
-                out[name] = self._reference(queries)
             elif name == "log_duration":
                 out[name] = np.tile(np.log1p(self.corpus.duration_s.to_numpy()), (len(queries), 1))
             else:
