@@ -22,6 +22,9 @@ def expert_scores(name, queries, video_ids, cfg):
     if name == "transcript":
         from src.task2.transcript_index import scores
         return scores(queries, video_ids, cfg["whisper_model"])
+    if name == "caption":
+        from src.task2.caption_index import scores
+        return scores(queries, video_ids, cfg["caption_tag"])
     raise ValueError(f"unknown task2 expert: {name}")
 
 
@@ -47,7 +50,7 @@ def run(cfg):
         queries = data.load_queries(split)
         if method == "random":
             out[split] = rank_random(queries.query_id, video_ids, cfg.get("seed", 0))
-        elif method in ("transcript", "frames"):
+        elif method in ("transcript", "frames", "caption"):
             out[split] = top_k(expert_scores(method, queries, video_ids, cfg), video_ids, queries.query_id)
         else:
             raise ValueError(f"unknown task2 method: {method}")

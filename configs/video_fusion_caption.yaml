@@ -1,0 +1,7 @@
+# Frames + transcript + VLM caption: weighted sum of per-query z-scores, weights tuned on train.
+name: video_fusion_caption
+task: video
+method: fusion
+whisper_model: large-v3
+caption_tag: Qwen3-VL-4B-Instruct_v1
+experts: [frames, transcript, caption]

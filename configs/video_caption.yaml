@@ -1,0 +1,4 @@
+name: video_caption
+task: video
+method: caption
+caption_tag: Qwen3-VL-4B-Instruct_v1

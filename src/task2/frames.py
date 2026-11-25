@@ -30,11 +30,11 @@ def cache_dir(tag=TAG):
     return CACHE / "video" / f"frames_{tag}"
 
 
-def sample_frames(path, n=N_FRAMES):
-    """n RGB frames (PIL images) at evenly spaced times, from the middle of n equal segments.
+def decode_frames(path, n=N_FRAMES):
+    """(n RGB PIL frames, their frame numbers, frames per second) at evenly spaced times.
 
-    Decodes every frame and keeps the ones nearest the target times; at 640 px and ≤ 3 min
-    this is fast and avoids keyframe-seek inaccuracy.
+    Takes the frame nearest the middle of each of n equal segments. Decodes every frame and
+    picks from them; at 640 px and at most 3 min this is fast and avoids keyframe-seek inaccuracy.
     """
     import av
     with av.open(str(path)) as c:
@@ -46,7 +46,14 @@ def sample_frames(path, n=N_FRAMES):
     times = np.array([t for t, _ in frames])
     targets = times[0] + (times[-1] - times[0]) * (np.arange(n) + 0.5) / n
     picks = np.abs(times[None, :] - targets[:, None]).argmin(axis=1)
-    return [frames[i][1].to_image() for i in picks]
+    span = times[-1] - times[0]
+    fps = (len(frames) - 1) / span if span > 0 else 1.0
+    return [frames[i][1].to_image() for i in picks], picks.tolist(), fps
+
+
+def sample_frames(path, n=N_FRAMES):
+    """n RGB PIL frames at evenly spaced times (see decode_frames)."""
+    return decode_frames(path, n)[0]
 
 
 def _features(out):
