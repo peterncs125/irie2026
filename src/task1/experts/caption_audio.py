@@ -1,7 +1,7 @@
 """Caption corpus clips with an open audio-language model. Cached, resumable.
 
-    uv run python -m src.task1.caption_audio                                    # Qwen2-Audio
-    uv run python -m src.task1.caption_audio --model nvidia/audio-flamingo-3-hf # Audio Flamingo 3
+    uv run python -m src.task1.experts.caption_audio                                    # Qwen2-Audio
+    uv run python -m src.task1.experts.caption_audio --model nvidia/audio-flamingo-3-hf # Audio Flamingo 3
 
 Supported models (one small class each, same interface and prompt):
     Qwen/Qwen2-Audio-7B-Instruct    ~16 GB in bf16
@@ -61,7 +61,7 @@ def load_captions(sound_ids, tag):
     d = cache_dir(tag)
     missing = [s for s in sound_ids if not (d / f"{s}.json").exists()]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} clips not captioned in {d}; run src.task1.caption_audio")
+        raise FileNotFoundError(f"{len(missing)} clips not captioned in {d}; run src.task1.experts.caption_audio")
     return {s: [c for _, c in json.loads((d / f"{s}.json").read_text())["segments"]] for s in sound_ids}
 
 

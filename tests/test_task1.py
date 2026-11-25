@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from src.task1.rank import ClipIndex
-from src.task1.rewrite import parse_captions
-from src.task1.text import query_pieces
+from src.task1.experts.rank import ClipIndex
+from src.task1.query.rewrite import parse_captions
+from src.task1.query.text import query_pieces
 
 # Two clips in a 2-D embedding space: "a" has windows along x and y, "b" one window along y.
 WINDOWS = {"a": np.array([[1.0, 0.0], [0.0, 1.0]]), "b": np.array([[0.0, 1.0]])}

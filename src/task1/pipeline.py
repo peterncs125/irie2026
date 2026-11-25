@@ -35,8 +35,8 @@ def run_clap(cfg):
       rewrite_tag  which cached LLM rewrites to use (rewrite modes only)
       audio_tag    audio model + window (audio_models.py), default clap_fusion_w10
     """
-    from src.task1.embed_audio import DEFAULT_TAG, load_window_embeddings
-    from src.task1.rank import ClipIndex, embed_queries
+    from src.task1.experts.embed_audio import DEFAULT_TAG, load_window_embeddings
+    from src.task1.experts.rank import ClipIndex, embed_queries
 
     audio_tag = cfg.get("audio_tag", DEFAULT_TAG)
     index = ClipIndex(load_window_embeddings(data.load_corpus().sound_id.tolist(), audio_tag))
@@ -55,8 +55,8 @@ def run_fusion(cfg):
       ltr        optional {C, n_neg, folds, seed} for the logistic regression (ltr.py)
     Train rankings are out-of-fold; test rankings use a model fitted on all train queries.
     """
-    from src.task1 import ltr
-    from src.task1.features import FeatureBuilder
+    from src.task1.learning import ltr
+    from src.task1.learning.features import FeatureBuilder
 
     names = cfg["features"]
     lcfg = {"C": 1.0, "n_neg": 20, "folds": 5, "seed": 0, **cfg.get("ltr", {})}

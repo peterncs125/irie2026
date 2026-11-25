@@ -4,7 +4,7 @@ import pickle
 import numpy as np
 
 from src.paths import CACHE
-from src.task1.text import query_pieces
+from src.task1.query.text import query_pieces
 
 
 class ClipIndex:
@@ -45,14 +45,14 @@ def embed_queries(queries, text_mode, tag, rewrite_tag=None):
     rewrites = None
     name = f"{tag}_{text_mode}"
     if text_mode.startswith("rewrite"):
-        from src.task1.rewrite import load_rewrites
+        from src.task1.query.rewrite import load_rewrites
         rewrites = load_rewrites(rewrite_tag)
         name += f"_{rewrite_tag}"
     path = CACHE / "text" / f"{name}.pkl"
     cached = pickle.loads(path.read_bytes()) if path.exists() else {}
     todo = queries[~queries.query_id.isin(cached)]
     if len(todo):
-        from src.task1.audio_models import load_audio_model
+        from src.task1.experts.audio_models import load_audio_model
         model = load_audio_model(tag)
         for r in todo.itertuples():
             rw = rewrites[r.query_id] if rewrites else None

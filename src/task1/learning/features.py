@@ -34,13 +34,13 @@ class FeatureBuilder:
     def _index(self, tag):
         """Cached window embeddings of every clip for one audio model."""
         if tag not in self._indices:
-            from src.task1.embed_audio import load_window_embeddings
-            from src.task1.rank import ClipIndex
+            from src.task1.experts.embed_audio import load_window_embeddings
+            from src.task1.experts.rank import ClipIndex
             self._indices[tag] = ClipIndex(load_window_embeddings(self.clip_ids, tag))
         return self._indices[tag]
 
     def _query_embs(self, queries, mode, tag):
-        from src.task1.rank import embed_queries
+        from src.task1.experts.rank import embed_queries
         return embed_queries(queries, mode, tag, self.cfg.get("rewrite_tag"))
 
     def _audio(self, queries, mode, tag):
@@ -48,7 +48,7 @@ class FeatureBuilder:
         return np.stack([index.clip_scores(embs[q]) for q in queries.query_id])
 
     def _adapter(self, queries, tag):
-        from src.task1.adapter import adapted_vectors
+        from src.task1.learning.adapter import adapted_vectors
         index, train = self._index(tag), data.load_queries("train")
         # The adapter starts from the same query text as audio_rewrite_post; the ablation
         # without the LLM rewrite sets adapter.text_mode to title_query.
@@ -65,17 +65,17 @@ class FeatureBuilder:
 
     def _text_queries(self, queries, kind):
         """bge-m3 embeddings of the whole post or of the LLM rewrite."""
-        from src.task1.caption_index import embed_query_texts, post_text
+        from src.task1.experts.caption_index import embed_query_texts, post_text
         if kind == "post":
             return embed_query_texts({r.query_id: post_text(r.title, r.query) for r in queries.itertuples()}, "post")
-        from src.task1.rewrite import load_rewrites
+        from src.task1.query.rewrite import load_rewrites
         rw = load_rewrites(self.cfg["rewrite_tag"])
         return embed_query_texts({q: " ".join(rw[q]) for q in queries.query_id}, f"rewrite_{self.cfg['rewrite_tag']}")
 
     def _caption_docs(self, tag):
         if tag not in self._cap_docs:
-            from src.task1.caption_audio import load_captions
-            from src.task1.caption_index import embed_clip_docs
+            from src.task1.experts.caption_audio import load_captions
+            from src.task1.experts.caption_index import embed_clip_docs
             self._cap_docs[tag] = embed_clip_docs(load_captions(self.clip_ids, tag), tag)
         return self._cap_docs[tag]
 

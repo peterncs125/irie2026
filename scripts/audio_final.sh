@@ -9,5 +9,5 @@ cd "$(dirname "$0")/.."
 
 uv run python -m src.run configs/audio_final.yaml
 if [ "${1:-}" = "ablations" ]; then
-  uv run python -m src.task1.ablations --config configs/audio_final.yaml
+  uv run python -m src.task1.analysis.ablations --config configs/audio_final.yaml
 fi

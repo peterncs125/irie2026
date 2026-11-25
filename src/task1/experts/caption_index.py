@@ -10,7 +10,7 @@ import numpy as np
 
 from src.device import pick_device
 from src.paths import CACHE
-from src.task1.text import clean
+from src.task1.query.text import clean
 
 DEFAULT_EMBEDDER = "BAAI/bge-m3"
 MAX_TOKENS = 1024  # well above the longest query (446 words); caps memory per batch

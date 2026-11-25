@@ -1,7 +1,7 @@
 """Rewrite each forum query into short audio captions with an open-weight LLM. Cached.
 
-    uv run python -m src.task1.rewrite                                    # Qwen2.5-7B
-    uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-32B-Instruct --load-4bit
+    uv run python -m src.task1.query.rewrite                                    # Qwen2.5-7B
+    uv run python -m src.task1.query.rewrite --model Qwen/Qwen2.5-32B-Instruct --load-4bit
 
 CLAP was trained on short captions such as "a dog barks in the distance", while the
 queries are long posts full of context the encoder cannot use (and often cut off at
@@ -55,7 +55,7 @@ def cache_path(tag):
 def load_rewrites(tag):
     path = cache_path(tag)
     if not path.exists():
-        raise FileNotFoundError(f"{path} not found; run src.task1.rewrite")
+        raise FileNotFoundError(f"{path} not found; run src.task1.query.rewrite")
     return json.loads(path.read_text())
 
 

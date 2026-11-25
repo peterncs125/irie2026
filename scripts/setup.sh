@@ -19,13 +19,13 @@ fi
 
 # Task 1: the three audio-text models embed every clip window by window.
 for tag in clap_fusion_w10 clap_msa_w10 peav_large_w30; do
-  uv run python -m src.task1.embed_audio --tag $tag
+  uv run python -m src.task1.experts.embed_audio --tag $tag
 done
 # Task 1: two audio captioners describe every clip.
-uv run python -m src.task1.caption_audio --model Qwen/Qwen2-Audio-7B-Instruct
-uv run python -m src.task1.caption_audio --model nvidia/audio-flamingo-3-hf --batch 1
+uv run python -m src.task1.experts.caption_audio --model Qwen/Qwen2-Audio-7B-Instruct
+uv run python -m src.task1.experts.caption_audio --model nvidia/audio-flamingo-3-hf --batch 1
 # Task 1: an LLM rewrites every query into a short sound description.
-uv run python -m src.task1.rewrite --model Qwen/Qwen2.5-7B-Instruct
+uv run python -m src.task1.query.rewrite --model Qwen/Qwen2.5-7B-Instruct
 
 # Task 2: speech transcripts.
 uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"

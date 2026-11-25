@@ -26,7 +26,7 @@ bash scripts/audio_final.sh                      # Task 1 final method -> runs/<
 bash scripts/audio_final.sh ablations            # ... plus what each mechanism contributes
 uv run python -m src.run configs/<name>.yaml     # any single experiment (add --set key=value to override)
 uv run python -m src.significance runs/<a> runs/<b>    # is b really better than a? (paired test)
-uv run python -m src.task1.breakdown runs/<run>  # score on clear requests vs film/game references / links
+uv run python -m src.task1.analysis.breakdown runs/<run>  # score on clear requests vs film/game references / links
 uv run pytest                                    # unit tests
 ```
 Each run saves its config, scores, rankings and Kaggle `submission.csv` in `runs/<time>_<name>/`, and adds a row to `runs/summary.csv`.
@@ -45,16 +45,16 @@ clips ── audio ───────┘                                     
 clips ──► 2 captioners ──► captions ──► bge-m3 text matching ─────┘
 ```
 
-| file (`src/task1/`) | role |
+`src/task1/` is organised by mechanism:
+
+| folder / file | role |
 |---|---|
 | `pipeline.py` | methods: `random`, `clap` (one audio-text model), `fusion` (the final method) |
-| `rewrite.py` | mechanism 1: post → short sound description |
-| `audio_models.py`, `embed_audio.py`, `clap.py`, `rank.py`, `text.py` | mechanism 2: audio-text models, clip embeddings, scoring |
-| `caption_audio.py`, `caption_index.py` | mechanism 2: clip captions, text matching against them |
-| `adapter.py` | mechanism 3: learning from the labels |
-| `features.py`, `ltr.py` | all scores by name; the combiner, trained out-of-fold |
-| `ablations.py` | removes one group of scores at a time and tests the difference |
-| `breakdown.py`, `data.py` | per-query-type scores; data loaders |
+| `query/` | mechanism 1, read the request: `rewrite.py` (LLM rewrite), `text.py` (which query text an expert reads) |
+| `experts/` | mechanism 2, several experts: `audio_models.py`, `clap.py`, `embed_audio.py`, `rank.py` (audio-text models, clip embeddings, scoring); `caption_audio.py`, `caption_index.py` (clip captions, text matching against them) |
+| `learning/` | mechanism 3 and the combiner: `adapter.py` (per-model adapter), `features.py` (all scores by name), `ltr.py` (logistic regression, trained out-of-fold) |
+| `analysis/` | `ablations.py` (removes one group of scores at a time and tests the difference), `breakdown.py` (per-query-type scores) |
+| `data.py` | data loaders |
 
 Shared: `src/run.py` (entry point), `src/eval.py` (metrics), `src/significance.py` (paired tests), `src/llm.py` (LLM loading), `src/device.py` (GPU checks). `src/task2/` has video loading and Whisper transcription so far.
 

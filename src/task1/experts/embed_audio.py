@@ -1,8 +1,8 @@
 """Embed every corpus clip window by window with an audio-text model. Cached and resumable.
 
-    uv run python -m src.task1.embed_audio                          # LAION-CLAP, all clips
-    uv run python -m src.task1.embed_audio --tag peav_large_w30     # Meta PE-AV
-    uv run python -m src.task1.embed_audio --limit 20               # quick smoke test
+    uv run python -m src.task1.experts.embed_audio                          # LAION-CLAP, all clips
+    uv run python -m src.task1.experts.embed_audio --tag peav_large_w30     # Meta PE-AV
+    uv run python -m src.task1.experts.embed_audio --limit 20               # quick smoke test
 
 Each clip is cut into consecutive windows of the model's window length (audio_models.py).
 Output: cache/audio/<tag>/<sound_id>.npy with shape (n_windows, D).
@@ -17,7 +17,7 @@ from tqdm import tqdm
 
 from src.paths import CACHE
 from src.task1 import data
-from src.task1.audio_models import load_audio_model
+from src.task1.experts.audio_models import load_audio_model
 
 MIN_TAIL_S = 1  # a trailing piece shorter than 1 s is dropped (unless it is the whole clip)
 DEFAULT_TAG = "clap_fusion_w10"
@@ -49,7 +49,7 @@ def load_window_embeddings(sound_ids, tag=DEFAULT_TAG):
     missing = [s for s in sound_ids if not (d / f"{s}.npy").exists()]
     if missing:
         raise FileNotFoundError(f"{len(missing)} clips not embedded in {d}; "
-                                f"run: python -m src.task1.embed_audio --tag {tag}")
+                                f"run: python -m src.task1.experts.embed_audio --tag {tag}")
     return {s: np.load(d / f"{s}.npy") for s in sound_ids}
 
 

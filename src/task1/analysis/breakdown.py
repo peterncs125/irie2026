@@ -1,6 +1,6 @@
 """Break a Task 1 run's train score down by query type.
 
-    uv run python -m src.task1.breakdown runs/<run1> [runs/<run2> ...]
+    uv run python -m src.task1.analysis.breakdown runs/<run1> [runs/<run2> ...]
 
 "clear" queries neither mention a film/game/show/song nor contain a link; they show how
 well a model matches a usable description. The other groups need outside knowledge.

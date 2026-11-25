@@ -1,6 +1,6 @@
 """Group ablations of the final Task 1 method: what each mechanism and expert contributes.
 
-    uv run python -m src.task1.ablations                       # configs/audio_final.yaml
+    uv run python -m src.task1.analysis.ablations                       # configs/audio_final.yaml
 
 Each variant removes or replaces a whole group of scores from the final config, is run and
 logged like any experiment, and is compared with the full method by a paired test on the

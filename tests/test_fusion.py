@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from src.task1 import ltr
-from src.task1.caption_audio import segment_starts
+from src.task1.learning import ltr
+from src.task1.experts.caption_audio import segment_starts
 
 
 class TestSegmentStarts:
@@ -51,7 +51,9 @@ def test_fusion_pipeline_end_to_end(monkeypatch):
     The leaking feature only exists so the wiring can be checked (train scores high, test
     rankings complete); it says nothing about real performance.
     """
-    from src.task1 import data, features, pipeline
+    from src.task1 import data
+    from src.task1.learning import features
+    from src.task1 import pipeline
     from src.eval import evaluate
 
     clip_ids = data.load_corpus().sound_id.tolist()
@@ -78,7 +80,7 @@ def test_fusion_pipeline_end_to_end(monkeypatch):
 
 class TestAdapter:
     def setup_method(self):
-        from src.task1 import adapter
+        from src.task1.learning import adapter
         self.a = adapter
         rng = np.random.default_rng(0)
         # Text vectors Q; their "true" audio targets are a fixed rotation of them, so a
@@ -104,8 +106,8 @@ class TestAdapter:
 
 
 def test_adapter_targets_use_best_matching_window_weighted_by_relevance():
-    from src.task1.adapter import targets
-    from src.task1.rank import ClipIndex
+    from src.task1.learning.adapter import targets
+    from src.task1.experts.rank import ClipIndex
     # Clip "a" has a window matching the query (x) and one that does not (y); "b" is along z.
     index = ClipIndex({"a": np.array([[1.0, 0, 0], [0, 1.0, 0]]), "b": np.array([[0, 0, 1.0]])})
     Q = np.array([[1.0, 0, 0], [0, 1.0, 0]])
@@ -118,7 +120,7 @@ def test_adapter_targets_use_best_matching_window_weighted_by_relevance():
 def test_feature_names_route_to_the_right_expert(monkeypatch):
     """Each feature name calls the expert it names, with the right model and query text."""
     import pandas as pd
-    from src.task1.features import FeatureBuilder
+    from src.task1.learning.features import FeatureBuilder
 
     fb = FeatureBuilder({"features": [], "rewrite_tag": "rw"})
     n = len(fb.clip_ids)
@@ -151,14 +153,14 @@ def test_feature_names_route_to_the_right_expert(monkeypatch):
                          ids=["audio_without_model", "adapter_without_model", "caption_without_captioner", "old_name"])
 def test_incomplete_or_old_feature_names_fail(name):
     import pandas as pd
-    from src.task1.features import FeatureBuilder
+    from src.task1.learning.features import FeatureBuilder
     with pytest.raises(ValueError, match="unknown feature"):
         FeatureBuilder({"features": []}).build(pd.DataFrame({"query_id": ["q"], "title": ["t"], "query": ["p"]}), [name])
 
 
 def test_ablation_variants():
     import yaml
-    from src.task1.ablations import variants
+    from src.task1.analysis.ablations import variants
     cfg = yaml.safe_load(open("configs/audio_final.yaml"))
     v = {name: c["features"] for name, (_, _, c) in variants(cfg).items()}
     full = v["full"]

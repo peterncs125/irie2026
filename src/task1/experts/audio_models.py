@@ -29,7 +29,7 @@ class LaionClap:
     sr, window_s = 48000, 10
 
     def __init__(self, ckpt="630k-audioset-fusion-best.pt", fusion=True, amodel="HTSAT-tiny"):
-        from src.task1.clap import load_clap
+        from src.task1.experts.clap import load_clap
         self.model = load_clap(ckpt, fusion=fusion, amodel=amodel)
 
     def embed_audio(self, waves):
@@ -37,7 +37,7 @@ class LaionClap:
             return _normalise(self.model.get_audio_embedding_from_data(waves))
 
     def embed_text(self, texts):
-        from src.task1.clap import embed_text
+        from src.task1.experts.clap import embed_text
         return embed_text(self.model, texts)
 
 
