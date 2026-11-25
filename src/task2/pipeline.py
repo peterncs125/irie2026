@@ -14,20 +14,41 @@ def top_k(score_matrix, video_ids, query_ids, k=10):
     return {q: ids[row].tolist() for q, row in zip(query_ids, order)}
 
 
+def expert_scores(name, queries, video_ids, cfg):
+    """(n_queries, n_videos) scores of one expert."""
+    if name == "frames":
+        from src.task2.frames import scores
+        return scores(queries, video_ids)
+    if name == "transcript":
+        from src.task2.transcript_index import scores
+        return scores(queries, video_ids, cfg["whisper_model"])
+    raise ValueError(f"unknown task2 expert: {name}")
+
+
+def run_fusion(cfg, video_ids):
+    """Weighted sum of per-query z-scores; weights tuned on train answers only."""
+    from src.task2.fusion import combine, tune_weights, zscore
+    queries = {s: data.load_queries(s) for s in SPLITS}
+    z = {s: {n: zscore(expert_scores(n, queries[s], video_ids, cfg)) for n in cfg["experts"]} for s in SPLITS}
+    weights = cfg.get("weights") or tune_weights(z["train"], video_ids, queries["train"].query_id,
+                                                 data.load_answers("train"))
+    cfg["weights_used"] = weights  # run.py saves cfg after the run, so the weights are logged
+    print("weights:", weights)
+    return {s: top_k(combine(z[s], weights), video_ids, queries[s].query_id) for s in SPLITS}
+
+
 def run(cfg):
     """Returns {split: {query_id: [video_ids, best first]}}."""
     method, video_ids = cfg["method"], data.load_video_ids()
+    if method == "fusion":
+        return run_fusion(cfg, video_ids)
     out = {}
     for split in SPLITS:
         queries = data.load_queries(split)
         if method == "random":
             out[split] = rank_random(queries.query_id, video_ids, cfg.get("seed", 0))
-        elif method == "transcript":
-            from src.task2.transcript_index import scores
-            out[split] = top_k(scores(queries, video_ids, cfg["whisper_model"]), video_ids, queries.query_id)
-        elif method == "frames":
-            from src.task2.frames import scores
-            out[split] = top_k(scores(queries, video_ids), video_ids, queries.query_id)
+        elif method in ("transcript", "frames"):
+            out[split] = top_k(expert_scores(method, queries, video_ids, cfg), video_ids, queries.query_id)
         else:
             raise ValueError(f"unknown task2 method: {method}")
     return out

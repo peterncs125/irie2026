@@ -1,0 +1,6 @@
+# Frames + transcript: weighted sum of per-query z-scores; the transcript weight is tuned on train.
+name: video_fusion
+task: video
+method: fusion
+whisper_model: large-v3
+experts: [frames, transcript]
