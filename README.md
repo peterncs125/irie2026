@@ -2,6 +2,7 @@
 
 How to reproduce the results. Method and results are described in [docs/](docs/):
 [Task 1 method](docs/task1_method.md), [Task 1 results](docs/task1_results.md),
+[Task 2 method](docs/task2_method.md), [Task 2 results](docs/task2_results.md),
 [external models and data](docs/external_resources.md).
 
 ## Tested environment
@@ -13,8 +14,9 @@ How to reproduce the results. Method and results are described in [docs/](docs/)
 | Python | 3.11.18 (`.python-version` pins 3.11; uv installs it if missing) |
 | Package manager | [uv](https://docs.astral.sh/uv/) 0.13.9 |
 
-A GPU with ~20 GB of memory (RTX 20xx or newer) is needed for step 3; everything after it also
-runs on CPU. Plan for ~110 GB of free disk space for models (~85 GB), data and caches.
+A GPU with ~20 GB of memory (RTX 20xx or newer) is needed for step 3 and for the Task 2
+re-ranking in step 5; Task 1's step 4 also runs on CPU. Plan for ~140 GB of free disk space for
+models (~100 GB), data (~10 GB) and caches.
 
 ## Requirements
 Dependencies are listed in `pyproject.toml`, and `uv.lock` pins the exact versions that produced
@@ -43,8 +45,11 @@ Unzip any zip inside its folder.
 bash scripts/setup.sh
 ```
 Downloads the audio corpus (3.1 GB) and the models, then computes and caches in `cache/`:
-clip embeddings for three audio-text models, captions from two captioners, LLM rewrites of
-all queries, and video transcripts. Takes several hours; every step resumes where it stopped.
+- Task 1: clip embeddings for three audio-text models, captions from two captioners, and LLM
+  rewrites of all queries;
+- Task 2: video transcripts, frame embeddings, and a caption of every video (~4.5 h alone).
+
+Takes about a day in total; every step resumes where it stopped.
 
 ### 4. Task 1: final ranking
 ```bash
@@ -54,10 +59,20 @@ bash scripts/audio_final.sh ablations    # plus what each mechanism contributes
 The Kaggle file is `runs/<time>_audio_final/submission.csv`; the training score is printed
 and saved next to it. Expected: nDCG@10 ≈ 0.346 on the training queries.
 
+### 5. Task 2: final ranking (GPU)
+```bash
+bash scripts/video_final.sh              # final method
+bash scripts/video_final.sh ablations    # plus what each part contributes
+```
+The first run re-ranks the top 20 of every query with a vision-language model (~70 min,
+cached). The Kaggle file is `runs/<time>_video_final/submission.csv`. Expected: MRR@10 ≈ 0.765
+on train and ≈ 0.835 on dev.
+
 ## Other commands
 ```bash
 uv run python -m src.run configs/<name>.yaml           # one experiment (--set key=value overrides)
 uv run python -m src.significance runs/<a> runs/<b>    # paired test: is b better than a?
-uv run python -m src.task1.analysis.breakdown runs/<run>   # scores by query type
+uv run python -m src.task1.analysis.breakdown runs/<run>   # Task 1: scores by query type
+uv run python -m src.task2.recall configs/<name>.yaml      # Task 2: how deep the answer is (recall@k)
 uv run pytest                                          # unit tests
 ```

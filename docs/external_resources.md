@@ -18,12 +18,17 @@ Models are downloaded from Hugging Face on first use; `scripts/setup.sh` trigger
 | name | licence | used for |
 |---|---|---|
 | [faster-whisper large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) | MIT | speech transcripts |
+| [SigLIP 2 so400m-patch16-384](https://huggingface.co/google/siglip2-so400m-patch16-384) | Apache 2.0 | frame and query embeddings |
+| [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) | Apache 2.0 | video captions and re-ranking the top 20 |
+| [bge-m3](https://huggingface.co/BAAI/bge-m3) | MIT | matching queries against transcripts and captions |
+| Short Video Retrieval Challenge data | provided by the course for non-commercial teaching use | the task's videos, queries and answers |
 
 ## Not used
-No external datasets were used for training. In particular, Freesound metadata (titles, tags,
+No external datasets were used for training, and no online lookups are made. In particular, Freesound metadata (titles, tags,
 descriptions) of the corpus clips was deliberately not used: linking the anonymised clips back
 to Freesound would reconstruct information the organisers removed, which the "no answer
-leakage" rule forbids.
+leakage" rule forbids. Likewise, no attempt is made to identify the source of any Task 2
+video; the video files carry no titles or other metadata.
 
 Models tried during development but not part of the final method (Qwen2.5-32B/14B,
 Qwen3-Omni-30B Captioner, Qwen3-Embedding-4B, PE-AV small/base, further LAION-CLAP
