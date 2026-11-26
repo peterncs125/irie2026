@@ -47,27 +47,14 @@ def run_fusion(cfg, video_ids):
 
 
 def reranked_scores(cfg, video_ids, splits=SPLITS):
-    """{split: final scores}: fusion, then the top-k candidates re-ordered with the VLM
-    re-ranker's P(Yes) (rerank.py). The re-ranker's weight is tuned on train answers only (or
-    taken from cfg["rerank"]["weight"]), so `splits` must include "train" when tuning."""
-    from src.task2.fusion import WEIGHT_GRID, mean_mrr
+    """{split: final scores}: fusion builds a shortlist of the top k, which is then ordered by
+    the VLM re-ranker's P(Yes) (rerank.py)."""
     from src.task2.rerank import DEFAULT_MODEL, load_rerank, rerank_scores, rerank_tag
     rcfg = cfg["rerank"]
     fused = fused_scores(cfg, video_ids)
     queries = {s: data.load_queries(s) for s in splits}
     p_yes = load_rerank([q for s in splits for q in queries[s].query_id], rerank_tag(rcfg.get("model", DEFAULT_MODEL)))
-
-    def final(split, w):
-        return rerank_scores(fused[split], video_ids, queries[split].query_id, p_yes, rcfg["top_k"], w)
-
-    weight = rcfg.get("weight")
-    if weight is None:
-        answers = data.load_answers("train")
-        weight = float(max(WEIGHT_GRID, key=lambda w: mean_mrr(final("train", w), video_ids,
-                                                                 queries["train"].query_id, answers)))
-    cfg["rerank_weight_used"] = weight
-    print("re-ranker weight:", weight)
-    return {s: final(s, weight) for s in splits}
+    return {s: rerank_scores(fused[s], video_ids, queries[s].query_id, p_yes, rcfg["top_k"]) for s in splits}
 
 
 def run_rerank(cfg, video_ids):

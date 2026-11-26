@@ -22,8 +22,6 @@ from src.task2 import data
 from src.task2.pipeline import fused_scores, reranked_scores, top_k
 
 SPLITS = ["train", "dev"]
-# A weight this large lets P(Yes) alone order the top 20; the fused score only breaks ties.
-RERANK_ONLY_WEIGHT = 1000.0
 
 
 def variants(cfg):
@@ -34,9 +32,6 @@ def variants(cfg):
         c = copy.deepcopy(cfg)
         c["experts"] = [e for e in cfg["experts"] if e != expert]
         out[f"without_{expert}"] = (f"without the {expert} expert", c, True)
-    c = copy.deepcopy(cfg)
-    c["rerank"]["weight"] = RERANK_ONLY_WEIGHT
-    out["rerank_only"] = ("top 20 ordered by the re-ranker alone", c, True)
     return out
 
 

@@ -3,8 +3,7 @@
 #      Whisper transcript, and bge-m3 on a Qwen3-VL caption. Their per-query z-scores are added
 #      with weights tuned on train.
 #   2. The top 20 are re-ranked: Qwen3-VL sees each candidate's frames with the query and
-#      answers "is this the video?"; its P(Yes) is added to the fused score with a weight
-#      tuned on train.
+#      answers "is this the video?"; the shortlist is ordered by its P(Yes).
 name: video_final
 task: video
 method: rerank

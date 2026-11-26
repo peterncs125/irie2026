@@ -9,7 +9,7 @@ whether the video matches. The score is P(Yes) / (P(Yes) + P(No)) at the answer 
 single forward pass with no text generated.
 Output: cache/video/rerank_<tag>/<query_id>.json = {video_id: p_yes}. Pairs already scored are
 skipped, so a run resumes, and a changed candidate list only scores the new pairs.
-How the scores are combined with the fused ranking is in `rerank_scores` (used by pipeline.py).
+The final order of the top k is by P(Yes) alone (`rerank_scores`, used by pipeline.py).
 """
 import argparse
 import json
@@ -54,26 +54,24 @@ def load_rerank(query_ids, tag):
     return {q: json.loads((d / f"{q}.json").read_text()) for q in query_ids}
 
 
-def rerank_scores(fused, video_ids, query_ids, p_yes, k, weight):
-    """Final scores: the top-k candidates of `fused` are re-ordered, everything else stays below.
+def rerank_scores(fused, video_ids, query_ids, p_yes, k):
+    """Final scores: each query's top-k candidates of `fused`, ordered by the re-ranker's P(Yes)
+    (ties broken by the fused score), followed by every other video in fused order.
 
-    Within each query's top k, the fused score and the logit of P(Yes) are both standardised
-    over the k candidates and added as fused + weight * rerank. Videos outside the top k keep
-    their fused order underneath all candidates.
+    Adding the fused score to P(Yes) inside the top k was tried and scored the same, so the
+    shortlist is ordered by the re-ranker alone.
     """
-    from src.task2.fusion import zscore
     col = {v: i for i, v in enumerate(video_ids)}
     out = fused - (fused.max() - fused.min() + 1) * 10  # push every video below the candidates
     for qi, q in enumerate(query_ids):
         cand = candidates(fused[qi:qi + 1], video_ids, [q], k)[q]
-        cols = [col[v] for v in cand]
         missing = [v for v in cand if v not in p_yes[q]]
         if missing:
             raise KeyError(f"query {q}: {len(missing)} candidates not re-ranked yet; run src.task2.rerank")
-        p = np.clip(np.array([p_yes[q][v] for v in cand]), 1e-6, 1 - 1e-6)
-        z_fused = zscore(fused[qi, cols][None])[0]
-        z_rerank = zscore(np.log(p / (1 - p))[None])[0]
-        out[qi, cols] = z_fused + weight * z_rerank
+        # Rank positions: k-1 for the highest P(Yes) down to 0; the fused order breaks ties.
+        order = sorted(range(k), key=lambda i: (p_yes[q][cand[i]], -i))
+        for pos, i in enumerate(order):
+            out[qi, col[cand[i]]] = pos
     return out
 
 

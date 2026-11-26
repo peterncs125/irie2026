@@ -52,20 +52,19 @@ def test_answer_ranks_counts_videos_scored_strictly_higher():
     assert ranks.tolist() == [2, 1]  # q2: a tie with "a" counts in the answer's favour
 
 
-def test_rerank_scores_reorders_only_the_top_k():
+def test_rerank_scores_orders_top_k_by_p_yes_and_keeps_the_rest_below():
     from src.task2.rerank import rerank_scores
     video_ids = ["a", "b", "c", "d"]
     fused = np.array([[4.0, 3.0, 2.0, 1.0]])
-    # The re-ranker strongly prefers "b" over "a"; "c" and "d" are outside the top 2.
-    p_yes = {"q": {"a": 0.1, "b": 0.9}}
-    out = rerank_scores(fused, video_ids, ["q"], p_yes, k=2, weight=2.0)
-    assert [video_ids[i] for i in np.argsort(-out[0])] == ["b", "a", "c", "d"]
+    # Top 3 by fused: a, b, c. The re-ranker prefers c, then a, then b; d stays outside.
+    p_yes = {"q": {"a": 0.5, "b": 0.1, "c": 0.9}}
+    out = rerank_scores(fused, video_ids, ["q"], p_yes, k=3)
+    assert [video_ids[i] for i in np.argsort(-out[0])] == ["c", "a", "b", "d"]
 
 
-def test_rerank_scores_with_zero_weight_keeps_the_fused_order():
+def test_rerank_scores_breaks_ties_by_fused_order():
     from src.task2.rerank import rerank_scores
-    fused = np.array([[1.0, 3.0, 2.0]])
-    out = rerank_scores(fused, ["a", "b", "c"], ["q"], {"q": {"b": 0.1, "c": 0.9}}, k=2, weight=0.0)
+    out = rerank_scores(np.array([[1.0, 3.0, 2.0]]), ["a", "b", "c"], ["q"], {"q": {"b": 0.7, "c": 0.7}}, k=2)
     assert np.argsort(-out[0]).tolist() == [1, 2, 0]
 
 
@@ -73,7 +72,7 @@ def test_ablation_variants_change_one_thing_each():
     from src.task2.ablations import variants
     cfg = {"experts": ["frames", "transcript", "caption"], "rerank": {"top_k": 20}}
     v = variants(cfg)
-    assert set(v) == {"full", "no_rerank", "without_frames", "without_transcript", "without_caption", "rerank_only"}
+    assert set(v) == {"full", "no_rerank", "without_frames", "without_transcript", "without_caption"}
     assert v["without_transcript"][1]["experts"] == ["frames", "caption"]
     assert v["no_rerank"][2] is False and v["full"][2] is True
-    assert "weight" in v["rerank_only"][1]["rerank"] and "weight" not in cfg["rerank"]  # original untouched
+    assert cfg["experts"] == ["frames", "transcript", "caption"]  # original untouched
