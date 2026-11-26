@@ -52,12 +52,12 @@ to "No" at the answer position, from one forward pass with no text generated. Un
 caption, this judgement is made with the query in view, so it can check exactly the details
 the query mentions. The re-ranker sees frames only, not the transcript.
 
-Within the top 20, the fused score and the re-ranker's score (as a logit) are standardised
-and added, with the re-ranker weighted 2.5 (tuned on train). Videos outside the top 20 keep
-their stage 1 order below them. Code: `src/task2/rerank.py`.
+The shortlist is then ordered by this probability alone; videos outside the top 20 keep
+their stage 1 order below them. (Adding the fused score back in, with a weight tuned on
+train, scored the same, so the simpler version was kept.) Code: `src/task2/rerank.py`.
 
 ## Evaluation protocol
-- **No test labels anywhere.** The three weights are tuned on the 106 training queries; dev
+- **No test labels anywhere.** The two expert weights are tuned on the 106 training queries; dev
   is used only to report. Test queries are only scored through Kaggle.
 - **Paired significance tests.** Two runs are compared on the same queries with a paired
   randomisation test (10,000 sign flips) and a bootstrap 95% interval of the mean difference

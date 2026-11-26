@@ -65,8 +65,8 @@ bash scripts/video_final.sh              # final method
 bash scripts/video_final.sh ablations    # plus what each part contributes
 ```
 The first run re-ranks the top 20 of every query with a vision-language model (~70 min,
-cached). The Kaggle file is `runs/<time>_video_final/submission.csv`. Expected: MRR@10 ≈ 0.765
-on train and ≈ 0.835 on dev.
+cached). The Kaggle file is `runs/<time>_video_final/submission.csv`. Expected: MRR@10 ≈ 0.766
+on train and ≈ 0.847 on dev.
 
 ## Other commands
 ```bash
