@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-uv run python -m src.task2.rerank configs/video_final.yaml
+uv run python -m src.task2.ranking.rerank configs/video_final.yaml
 uv run python -m src.run configs/video_final.yaml
 if [ "${1:-}" = "ablations" ]; then
-  uv run python -m src.task2.ablations --config configs/video_final.yaml
+  uv run python -m src.task2.analysis.ablations --config configs/video_final.yaml
 fi

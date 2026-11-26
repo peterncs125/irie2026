@@ -1,6 +1,6 @@
 """Match queries against each video's VLM caption with bge-m3 text embeddings."""
-from src.task1.experts.caption_index import DEFAULT_EMBEDDER, cached_embed
-from src.task2.caption_video import load_captions
+from src.common.text_embed import DEFAULT_EMBEDDER, cached_embed
+from src.task2.experts.caption_video import load_captions
 
 
 def scores(queries, video_ids, caption_tag, embedder=DEFAULT_EMBEDDER):

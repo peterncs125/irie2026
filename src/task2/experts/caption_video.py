@@ -1,7 +1,7 @@
 """Caption every video with an open vision-language model (Qwen3-VL). Cached, resumable.
 
-    uv run python -m src.task2.caption_video                # all videos
-    uv run python -m src.task2.caption_video --limit 50     # timing check
+    uv run python -m src.task2.experts.caption_video                # all videos
+    uv run python -m src.task2.experts.caption_video --limit 50     # timing check
 
 The model sees N_FRAMES evenly spaced frames with their timestamps (the same frames as the
 frame expert) and writes one English description: setting, people, actions in order,
@@ -18,10 +18,10 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.device import pick_device, require_gpu_placement
-from src.paths import CACHE
+from src.common.device import pick_device, require_gpu_placement
+from src.common.paths import CACHE
 from src.task2 import data
-from src.task2.frames import N_FRAMES, decode_frames
+from src.task2.experts.frames import N_FRAMES, decode_frames
 
 DEFAULT_MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 PROMPT_VERSION = "v1"  # part of the cache tag; change it whenever PROMPT changes
@@ -47,7 +47,7 @@ def load_captions(video_ids, tag):
     d = cache_dir(tag)
     missing = [v for v in video_ids if not (d / f"{v}.json").exists()]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} videos not captioned in {d}; run src.task2.caption_video")
+        raise FileNotFoundError(f"{len(missing)} videos not captioned in {d}; run src.task2.experts.caption_video")
     return {v: json.loads((d / f"{v}.json").read_text())["caption"] for v in video_ids}
 
 

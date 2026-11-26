@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.task2.fusion import combine, tune_weights, zscore
+from src.task2.ranking.fusion import combine, tune_weights, zscore
 from src.task2.pipeline import top_k
 
 
@@ -46,14 +46,14 @@ def test_tune_weights_keeps_zero_for_an_expert_that_only_hurts():
 
 
 def test_answer_ranks_counts_videos_scored_strictly_higher():
-    from src.task2.recall import answer_ranks
+    from src.task2.analysis.recall import answer_ranks
     scores = np.array([[0.1, 0.9, 0.5], [0.7, 0.2, 0.7]])
     ranks = answer_ranks(scores, ["a", "b", "c"], ["q1", "q2"], {"q1": "c", "q2": "c"})
     assert ranks.tolist() == [2, 1]  # q2: a tie with "a" counts in the answer's favour
 
 
 def test_rerank_scores_orders_top_k_by_p_yes_and_keeps_the_rest_below():
-    from src.task2.rerank import rerank_scores
+    from src.task2.ranking.rerank import rerank_scores
     video_ids = ["a", "b", "c", "d"]
     fused = np.array([[4.0, 3.0, 2.0, 1.0]])
     # Top 3 by fused: a, b, c. The re-ranker prefers c, then a, then b; d stays outside.
@@ -63,13 +63,13 @@ def test_rerank_scores_orders_top_k_by_p_yes_and_keeps_the_rest_below():
 
 
 def test_rerank_scores_breaks_ties_by_fused_order():
-    from src.task2.rerank import rerank_scores
+    from src.task2.ranking.rerank import rerank_scores
     out = rerank_scores(np.array([[1.0, 3.0, 2.0]]), ["a", "b", "c"], ["q"], {"q": {"b": 0.7, "c": 0.7}}, k=2)
     assert np.argsort(-out[0]).tolist() == [1, 2, 0]
 
 
 def test_ablation_variants_change_one_thing_each():
-    from src.task2.ablations import variants
+    from src.task2.analysis.ablations import variants
     cfg = {"experts": ["frames", "transcript", "caption"], "rerank": {"top_k": 20}}
     v = variants(cfg)
     assert set(v) == {"full", "no_rerank", "without_frames", "without_transcript", "without_caption"}

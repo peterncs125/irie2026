@@ -1,7 +1,7 @@
 """Re-rank the top candidates of a fusion run with a vision-language model. Cached, resumable.
 
-    uv run python -m src.task2.rerank configs/video_rerank.yaml            # all splits
-    uv run python -m src.task2.rerank configs/video_rerank.yaml --limit 5  # first 5 queries per split
+    uv run python -m src.task2.ranking.rerank configs/video_final.yaml            # all splits
+    uv run python -m src.task2.ranking.rerank configs/video_final.yaml --limit 5  # first 5 queries per split
 
 For each query, the top rerank.top_k videos of the fused ranking are shown to Qwen3-VL one at a
 time (the same 16 frames as the other experts) together with the query, and the model is asked
@@ -19,10 +19,10 @@ import torch
 import yaml
 from tqdm import tqdm
 
-from src.paths import CACHE
+from src.common.paths import CACHE
 from src.task2 import data
-from src.task2.caption_video import Qwen3VL
-from src.task2.frames import N_FRAMES, decode_frames
+from src.task2.experts.caption_video import Qwen3VL
+from src.task2.experts.frames import N_FRAMES, decode_frames
 
 DEFAULT_MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 PROMPT_VERSION = "v1"  # part of the cache tag; change it whenever PROMPT changes
@@ -50,7 +50,7 @@ def load_rerank(query_ids, tag):
     d = cache_dir(tag)
     missing = [q for q in query_ids if not (d / f"{q}.json").exists()]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} queries not re-ranked in {d}; run src.task2.rerank")
+        raise FileNotFoundError(f"{len(missing)} queries not re-ranked in {d}; run src.task2.ranking.rerank")
     return {q: json.loads((d / f"{q}.json").read_text()) for q in query_ids}
 
 
@@ -67,7 +67,7 @@ def rerank_scores(fused, video_ids, query_ids, p_yes, k):
         cand = candidates(fused[qi:qi + 1], video_ids, [q], k)[q]
         missing = [v for v in cand if v not in p_yes[q]]
         if missing:
-            raise KeyError(f"query {q}: {len(missing)} candidates not re-ranked yet; run src.task2.rerank")
+            raise KeyError(f"query {q}: {len(missing)} candidates not re-ranked yet; run src.task2.ranking.rerank")
         # Rank positions: k-1 for the highest P(Yes) down to 0; the fused order breaks ties.
         order = sorted(range(k), key=lambda i: (p_yes[q][cand[i]], -i))
         for pos, i in enumerate(order):

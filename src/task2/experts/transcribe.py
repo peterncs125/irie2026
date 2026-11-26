@@ -1,7 +1,7 @@
 """Transcribe the speech of every video with faster-whisper. Cached and resumable.
 
-    uv run python -m src.task2.transcribe --model small             # all videos
-    uv run python -m src.task2.transcribe --model small --limit 5   # smoke test
+    uv run python -m src.task2.experts.transcribe                           # all videos (large-v3)
+    uv run python -m src.task2.experts.transcribe --model small --limit 5   # smoke test with a smaller model
 
 Whisper detects the spoken language itself, so multilingual videos need no setup.
 Output: cache/video/transcripts_<model>/<video_id>.json with
@@ -13,8 +13,8 @@ import json
 
 from tqdm import tqdm
 
-from src.device import pick_device
-from src.paths import CACHE
+from src.common.device import pick_device
+from src.common.paths import CACHE
 from src.task2 import data
 
 
@@ -48,13 +48,13 @@ def load_transcripts(video_ids, model_size):
     d = cache_dir(model_size)
     missing = [v for v in video_ids if not (d / f"{v}.json").exists()]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} videos not transcribed in {d}; run src.task2.transcribe")
+        raise FileNotFoundError(f"{len(missing)} videos not transcribed in {d}; run src.task2.experts.transcribe")
     return {v: json.loads((d / f"{v}.json").read_text()) for v in video_ids}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="small", help="Whisper size: tiny/base/small/medium/large-v3")
+    ap.add_argument("--model", default="large-v3", help="Whisper size: tiny/base/small/medium/large-v3")
     ap.add_argument("--limit", type=int, help="only the first N videos")
     args = ap.parse_args()
 

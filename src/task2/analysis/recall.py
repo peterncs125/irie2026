@@ -1,6 +1,6 @@
 """How deep in the ranking is the correct video? Recall@k of a fusion config's scores.
 
-    uv run python -m src.task2.recall configs/video_fusion_caption.yaml
+    uv run python -m src.task2.analysis.recall configs/video_fusion_caption.yaml
 
 Recall@k is the share of queries whose answer is in the top k. If recall@20 is much higher
 than recall@1, re-ranking the top 20 can help; if it is low, the experts miss the answer.

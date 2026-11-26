@@ -1,8 +1,8 @@
 """Loaders for the Task 2 (text -> video) data in data/video/."""
 import pandas as pd
 
-from src.eval import load_video_answers
-from src.paths import DATA
+from src.common.eval import load_video_answers
+from src.common.paths import DATA
 
 VIDEO = DATA / "video"
 

@@ -1,9 +1,7 @@
 # IR final project: text→audio and text→video retrieval
 
-How to reproduce the results. Method and results are described in [docs/](docs/):
-[Task 1 method](docs/task1_method.md), [Task 1 results](docs/task1_results.md),
-[Task 2 method](docs/task2_method.md), [Task 2 results](docs/task2_results.md),
-[external models and data](docs/external_resources.md).
+How to reproduce the results. Method and results: [Task 1](docs/task1.md),
+[Task 2](docs/task2.md), [external models and data](docs/external_resources.md).
 
 ## Tested environment
 | | |
@@ -21,7 +19,7 @@ models (~100 GB), data (~10 GB) and caches.
 ## Requirements
 Dependencies are listed in `pyproject.toml`, and `uv.lock` pins the exact versions that produced
 the results. Main packages: `torch`, `laion-clap`, `transformers` (via `sentence-transformers`),
-`accelerate`, `bitsandbytes`, `faster-whisper`, `librosa`, `scikit-learn`, `kagglehub`.
+`accelerate`, `faster-whisper`, `librosa`, `scikit-learn`, `kagglehub`.
 
 ## Steps
 
@@ -70,9 +68,20 @@ on train and ≈ 0.847 on dev.
 
 ## Other commands
 ```bash
-uv run python -m src.run configs/<name>.yaml           # one experiment (--set key=value overrides)
-uv run python -m src.significance runs/<a> runs/<b>    # paired test: is b better than a?
-uv run python -m src.task1.analysis.breakdown runs/<run>   # Task 1: scores by query type
-uv run python -m src.task2.recall configs/<name>.yaml      # Task 2: how deep the answer is (recall@k)
-uv run pytest                                          # unit tests
+uv run python -m src.run configs/<name>.yaml                 # one experiment (--set key=value overrides)
+uv run python -m src.significance runs/<a> runs/<b>          # paired test: is b better than a?
+uv run python -m src.task1.analysis.breakdown runs/<run>     # Task 1: scores by query type
+uv run python -m src.task2.analysis.recall configs/<name>.yaml   # Task 2: recall@k after stage 1
+uv run pytest                                                # unit tests
+```
+
+## Code layout
+```
+configs/            one YAML per experiment; audio_final.yaml and video_final.yaml are the final methods
+scripts/            setup.sh (slow cached steps), audio_final.sh, video_final.sh
+src/run.py          runs a config, scores it, logs it under runs/
+src/significance.py paired tests between runs
+src/common/         paths, device, metrics, cached bge-m3 text embeddings
+src/task1/          query/ (LLM rewrite), experts/ (audio models, captions), learning/ (adapter, combiner), analysis/
+src/task2/          experts/ (transcript, frames, captions), ranking/ (fusion, re-ranker), analysis/
 ```

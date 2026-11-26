@@ -3,7 +3,7 @@ import pickle
 
 import numpy as np
 
-from src.paths import CACHE
+from src.common.paths import CACHE
 from src.task1.query.text import query_pieces
 
 

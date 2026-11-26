@@ -7,7 +7,7 @@ Methods:
 """
 import numpy as np
 
-from src.random_baseline import rank_random
+from src.common.random_baseline import rank_random
 from src.task1 import data
 
 SPLITS = ["train", "test"]

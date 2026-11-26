@@ -1,7 +1,7 @@
 """Frame expert: embed evenly spaced frames of every video with an image-text model.
 
-    uv run python -m src.task2.frames                 # all videos
-    uv run python -m src.task2.frames --limit 20      # smoke test
+    uv run python -m src.task2.experts.frames                 # all videos
+    uv run python -m src.task2.experts.frames --limit 20      # smoke test
 
 Each video gives N_FRAMES frames at evenly spaced times; each frame is embedded with SigLIP 2.
 Output: cache/video/frames_<tag>/<video_id>.npy, an (N_FRAMES, D) float16 array of
@@ -15,8 +15,8 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.device import pick_device
-from src.paths import CACHE
+from src.common.device import pick_device
+from src.common.paths import CACHE
 from src.task2 import data
 
 MODEL = "google/siglip2-so400m-patch16-384"
@@ -91,7 +91,7 @@ def load_frames(video_ids, tag=TAG):
     d = cache_dir(tag)
     missing = [v for v in video_ids if not (d / f"{v}.npy").exists()]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} videos have no frame embeddings in {d}; run src.task2.frames")
+        raise FileNotFoundError(f"{len(missing)} videos have no frame embeddings in {d}; run src.task2.experts.frames")
     return np.stack([np.load(d / f"{v}.npy") for v in video_ids]).astype(np.float32)
 
 

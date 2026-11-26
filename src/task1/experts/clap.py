@@ -4,8 +4,8 @@ import sys
 import numpy as np
 import torch
 
-from src.device import pick_device
-from src.paths import CACHE
+from src.common.device import pick_device
+from src.common.paths import CACHE
 
 CKPT_URL = "https://huggingface.co/lukewys/laion_clap/resolve/main/{}"
 MODELS = CACHE / "models"

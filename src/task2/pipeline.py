@@ -1,7 +1,7 @@
 """Task 2 entry point: config -> rankings for every split."""
 import numpy as np
 
-from src.random_baseline import rank_random
+from src.common.random_baseline import rank_random
 from src.task2 import data
 
 SPLITS = ["train", "dev", "test"]
@@ -17,13 +17,13 @@ def top_k(score_matrix, video_ids, query_ids, k=10):
 def expert_scores(name, queries, video_ids, cfg):
     """(n_queries, n_videos) scores of one expert."""
     if name == "frames":
-        from src.task2.frames import scores
+        from src.task2.experts.frames import scores
         return scores(queries, video_ids)
     if name == "transcript":
-        from src.task2.transcript_index import scores
+        from src.task2.experts.transcript_index import scores
         return scores(queries, video_ids, cfg["whisper_model"])
     if name == "caption":
-        from src.task2.caption_index import scores
+        from src.task2.experts.caption_index import scores
         return scores(queries, video_ids, cfg["caption_tag"])
     raise ValueError(f"unknown task2 expert: {name}")
 
@@ -31,7 +31,7 @@ def expert_scores(name, queries, video_ids, cfg):
 def fused_scores(cfg, video_ids):
     """{split: (n_queries, n_videos) fused scores}: weighted sum of per-query z-scores, weights
     tuned on train answers only (or taken from cfg["weights"])."""
-    from src.task2.fusion import combine, tune_weights, zscore
+    from src.task2.ranking.fusion import combine, tune_weights, zscore
     queries = {s: data.load_queries(s) for s in SPLITS}
     z = {s: {n: zscore(expert_scores(n, queries[s], video_ids, cfg)) for n in cfg["experts"]} for s in SPLITS}
     weights = cfg.get("weights") or tune_weights(z["train"], video_ids, queries["train"].query_id,
@@ -49,7 +49,7 @@ def run_fusion(cfg, video_ids):
 def reranked_scores(cfg, video_ids, splits=SPLITS):
     """{split: final scores}: fusion builds a shortlist of the top k, which is then ordered by
     the VLM re-ranker's P(Yes) (rerank.py)."""
-    from src.task2.rerank import DEFAULT_MODEL, load_rerank, rerank_scores, rerank_tag
+    from src.task2.ranking.rerank import DEFAULT_MODEL, load_rerank, rerank_scores, rerank_tag
     rcfg = cfg["rerank"]
     fused = fused_scores(cfg, video_ids)
     queries = {s: data.load_queries(s) for s in splits}

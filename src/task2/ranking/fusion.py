@@ -10,7 +10,7 @@ maximise train MRR@10, one expert at a time in config order. Only train answers 
 """
 import numpy as np
 
-from src.eval import mrr_at_10
+from src.common.eval import mrr_at_10
 
 WEIGHT_GRID = np.round(np.arange(0, 3.01, 0.1), 2)  # an expert can count up to 3x the first one
 

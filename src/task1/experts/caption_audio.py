@@ -22,8 +22,8 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.device import pick_device, require_gpu_placement
-from src.paths import CACHE
+from src.common.device import pick_device, require_gpu_placement
+from src.common.paths import CACHE
 from src.task1 import data
 
 DEFAULT_MODEL = "Qwen/Qwen2-Audio-7B-Instruct"

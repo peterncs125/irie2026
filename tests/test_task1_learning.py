@@ -54,7 +54,7 @@ def test_fusion_pipeline_end_to_end(monkeypatch):
     from src.task1 import data
     from src.task1.learning import features
     from src.task1 import pipeline
-    from src.eval import evaluate
+    from src.common.eval import evaluate
 
     clip_ids = data.load_corpus().sound_id.tolist()
     qrels = data.load_qrels()

@@ -1,7 +1,7 @@
-"""Checks for the early exit on models offloaded to CPU/disk (src/device.py)."""
+"""Checks for the early exit on models offloaded to CPU/disk (src/common/device.py)."""
 import pytest
 
-from src import device
+from src.common import device
 
 
 class FakeModel:

@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 uv sync
-uv run python -c "from src.device import pick_device; print('device:', pick_device())"
+uv run python -c "from src.common.device import pick_device; print('device:', pick_device())"
 
 # Task 1 audio (3.1 GB, verified by checksum). download_corpus.py deletes its shards after
 # extracting, so a re-run would fetch everything again; skip it once all clips are present.
@@ -28,6 +28,6 @@ uv run python -m src.task1.experts.caption_audio --model nvidia/audio-flamingo-3
 uv run python -m src.task1.query.rewrite --model Qwen/Qwen2.5-7B-Instruct
 
 # Task 2: speech transcripts, frame embeddings, and a caption of every video.
-uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"
-uv run python -m src.task2.frames
-uv run python -m src.task2.caption_video
+uv run python -m src.task2.experts.transcribe
+uv run python -m src.task2.experts.frames
+uv run python -m src.task2.experts.caption_video

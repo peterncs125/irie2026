@@ -1,6 +1,6 @@
 """Ablations of the final Task 2 method: what each expert and the re-ranker contribute.
 
-    uv run python -m src.task2.ablations                     # configs/video_final.yaml
+    uv run python -m src.task2.analysis.ablations                     # configs/video_final.yaml
 
 Each variant changes the final config, is scored on train and dev, and is compared with the
 full method by a paired test on the same queries (src/significance.py). Removing an expert
@@ -15,8 +15,8 @@ import time
 import pandas as pd
 import yaml
 
-from src.eval import mrr_at_10
-from src.paths import RUNS
+from src.common.eval import mrr_at_10
+from src.common.paths import RUNS
 from src.significance import paired_test
 from src.task2 import data
 from src.task2.pipeline import fused_scores, reranked_scores, top_k
@@ -38,7 +38,7 @@ def variants(cfg):
 def per_query_mrr(cfg, rerank, video_ids):
     """{split: pd.Series of MRR@10 per query}."""
     if rerank:
-        from src.task2.rerank import score_pairs
+        from src.task2.ranking.rerank import score_pairs
         score_pairs(cfg, splits=SPLITS)
         final = reranked_scores(cfg, video_ids, SPLITS)
     else:

@@ -1,9 +1,9 @@
-"""Hand-computed checks for the metrics and loaders in src/eval.py."""
+"""Hand-computed checks for the metrics and loaders in src/common/eval.py."""
 import math
 
 import pytest
 
-from src.eval import evaluate, load_audio_qrels, load_video_answers, mrr_at_10, ndcg_at_10
+from src.common.eval import evaluate, load_audio_qrels, load_video_answers, mrr_at_10, ndcg_at_10
 
 
 def dcg(rels):

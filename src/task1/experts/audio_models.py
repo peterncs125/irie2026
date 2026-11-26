@@ -18,7 +18,7 @@ from functools import lru_cache
 import numpy as np
 import torch
 
-from src.device import pick_device
+from src.common.device import pick_device
 
 
 def _normalise(x):

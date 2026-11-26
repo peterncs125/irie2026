@@ -15,7 +15,7 @@ import librosa
 import numpy as np
 from tqdm import tqdm
 
-from src.paths import CACHE
+from src.common.paths import CACHE
 from src.task1 import data
 from src.task1.experts.audio_models import load_audio_model
 

@@ -18,8 +18,8 @@ import time
 import pandas as pd
 import yaml
 
-from src.eval import evaluate
-from src.paths import RUNS
+from src.common.eval import evaluate
+from src.common.paths import RUNS
 
 # Per task: pipeline module, metric, labelled splits to score, submission id column.
 TASKS = {

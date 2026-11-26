@@ -1,8 +1,8 @@
 """Loaders for the Task 1 (text -> audio) data in data/audio/."""
 import pandas as pd
 
-from src.eval import load_audio_qrels
-from src.paths import DATA
+from src.common.eval import load_audio_qrels
+from src.common.paths import DATA
 
 AUDIO = DATA / "audio"
 

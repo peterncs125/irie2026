@@ -1,7 +1,6 @@
 """Rewrite each forum query into short audio captions with an open-weight LLM. Cached.
 
     uv run python -m src.task1.query.rewrite                                    # Qwen2.5-7B
-    uv run python -m src.task1.query.rewrite --model Qwen/Qwen2.5-32B-Instruct --load-4bit
 
 CLAP was trained on short captions such as "a dog barks in the distance", while the
 queries are long posts full of context the encoder cannot use (and often cut off at
@@ -18,8 +17,8 @@ import json
 import pandas as pd
 from tqdm import tqdm
 
-from src.llm import generate, load_chat_model, parse_lines
-from src.paths import CACHE
+from src.task1.query.llm import generate, load_chat_model, parse_lines
+from src.common.paths import CACHE
 from src.task1 import data
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
@@ -67,7 +66,6 @@ def parse_captions(text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=DEFAULT_MODEL)
-    ap.add_argument("--load-4bit", action="store_true", help="4-bit weights, e.g. for a 32B model on 20 GB")
     ap.add_argument("--limit", type=int, help="only the first N queries per split")
     ap.add_argument("--batch", type=int, default=8)
     args = ap.parse_args()
@@ -80,7 +78,7 @@ def main():
     if todo.empty:
         return
 
-    tok, model = load_chat_model(args.model, load_4bit=args.load_4bit)
+    tok, model = load_chat_model(args.model)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     rows = list(todo.itertuples())

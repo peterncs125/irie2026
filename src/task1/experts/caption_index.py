@@ -1,43 +1,10 @@
-"""Text-to-text matching between queries and clip captions with a long-input text embedder.
+"""Text-to-text matching between queries and clip captions with bge-m3 (src/common/text_embed.py).
 
-bge-m3 reads up to 8,192 tokens, so whole forum posts are embedded, unlike CLAP's
-77-token text encoder. A clip's document is its segment captions joined together.
-Embeddings are cached in cache/text/ keyed by embedder, caption tag and text kind.
+bge-m3 reads long inputs, so whole forum posts are embedded, unlike CLAP's 77-token text
+encoder. A clip's document is its segment captions joined together.
 """
-import pickle
-
-import numpy as np
-
-from src.device import pick_device
-from src.paths import CACHE
+from src.common.text_embed import DEFAULT_EMBEDDER, cached_embed
 from src.task1.query.text import clean
-
-DEFAULT_EMBEDDER = "BAAI/bge-m3"
-MAX_TOKENS = 1024  # well above the longest query (446 words); caps memory per batch
-
-_models = {}
-
-
-def _embedder(name):
-    if name not in _models:
-        from sentence_transformers import SentenceTransformer
-        _models[name] = SentenceTransformer(name, device=pick_device())
-        _models[name].max_seq_length = MAX_TOKENS
-    return _models[name]
-
-
-def cached_embed(key, texts_by_id, embedder):
-    """{id: L2-normalised vector}, computing only ids missing from cache/text/<key>.pkl."""
-    path = CACHE / "text" / f"{key}.pkl"
-    cached = pickle.loads(path.read_bytes()) if path.exists() else {}
-    todo = [i for i in texts_by_id if i not in cached]
-    if todo:
-        vecs = _embedder(embedder).encode([texts_by_id[i] for i in todo], batch_size=16,
-                                          normalize_embeddings=True, show_progress_bar=True)
-        cached.update(zip(todo, vecs))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(pickle.dumps(cached))
-    return np.stack([cached[i] for i in texts_by_id])
 
 
 def embed_clip_docs(captions, caption_tag, embedder=DEFAULT_EMBEDDER):

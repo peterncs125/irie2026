@@ -7,8 +7,8 @@ Ranking by this score alone puts them last; fusion treats them as neutral.
 """
 import numpy as np
 
-from src.task1.experts.caption_index import DEFAULT_EMBEDDER, cached_embed
-from src.task2.transcribe import load_transcripts
+from src.common.text_embed import DEFAULT_EMBEDDER, cached_embed
+from src.task2.experts.transcribe import load_transcripts
 
 MIN_CHARS = 2  # shorter transcripts ("", stray punctuation) count as no speech
 
