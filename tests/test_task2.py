@@ -43,3 +43,10 @@ def test_tune_weights_keeps_zero_for_an_expert_that_only_hurts():
     good, bad = np.array([[1.0, 0.0]]), np.array([[0.0, 5.0]])
     weights = tune_weights({"good": zscore(good), "bad": zscore(bad)}, video_ids, query_ids, answers)
     assert weights == {"good": 1.0, "bad": 0.0}
+
+
+def test_answer_ranks_counts_videos_scored_strictly_higher():
+    from src.task2.recall import answer_ranks
+    scores = np.array([[0.1, 0.9, 0.5], [0.7, 0.2, 0.7]])
+    ranks = answer_ranks(scores, ["a", "b", "c"], ["q1", "q2"], {"q1": "c", "q2": "c"})
+    assert ranks.tolist() == [2, 1]  # q2: a tie with "a" counts in the answer's favour

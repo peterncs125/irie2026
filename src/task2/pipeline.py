@@ -28,8 +28,9 @@ def expert_scores(name, queries, video_ids, cfg):
     raise ValueError(f"unknown task2 expert: {name}")
 
 
-def run_fusion(cfg, video_ids):
-    """Weighted sum of per-query z-scores; weights tuned on train answers only."""
+def fused_scores(cfg, video_ids):
+    """{split: (n_queries, n_videos) fused scores}: weighted sum of per-query z-scores, weights
+    tuned on train answers only (or taken from cfg["weights"])."""
     from src.task2.fusion import combine, tune_weights, zscore
     queries = {s: data.load_queries(s) for s in SPLITS}
     z = {s: {n: zscore(expert_scores(n, queries[s], video_ids, cfg)) for n in cfg["experts"]} for s in SPLITS}
@@ -37,7 +38,12 @@ def run_fusion(cfg, video_ids):
                                                  data.load_answers("train"))
     cfg["weights_used"] = weights  # run.py saves cfg after the run, so the weights are logged
     print("weights:", weights)
-    return {s: top_k(combine(z[s], weights), video_ids, queries[s].query_id) for s in SPLITS}
+    return {s: combine(z[s], weights) for s in SPLITS}
+
+
+def run_fusion(cfg, video_ids):
+    fused = fused_scores(cfg, video_ids)
+    return {s: top_k(fused[s], video_ids, data.load_queries(s).query_id) for s in SPLITS}
 
 
 def run(cfg):
