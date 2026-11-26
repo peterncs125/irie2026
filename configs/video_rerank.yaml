@@ -1,0 +1,10 @@
+# Fusion of frames + transcript + VLM caption, then the top 20 re-ranked by Qwen3-VL judging
+# "is this the video?" for each candidate. Both fusion and re-ranker weights are tuned on train.
+name: video_rerank
+task: video
+method: rerank
+whisper_model: large-v3
+caption_tag: Qwen3-VL-4B-Instruct_v1
+experts: [frames, transcript, caption]
+rerank:
+  top_k: 20

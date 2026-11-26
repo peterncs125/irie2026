@@ -51,27 +51,34 @@ def load_captions(video_ids, tag):
     return {v: json.loads((d / f"{v}.json").read_text())["caption"] for v in video_ids}
 
 
-class Qwen3VLCaptioner:
+class Qwen3VL:
+    """Qwen3-VL loaded in bf16 on the GPU, fed with frames from decode_frames."""
+
     def __init__(self, name):
         from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
-        from transformers.video_utils import VideoMetadata
-        self.VideoMetadata = VideoMetadata
         self.processor = AutoProcessor.from_pretrained(name)
         cuda = pick_device() == "cuda"
         self.model = Qwen3VLForConditionalGeneration.from_pretrained(
             name, dtype=torch.bfloat16 if cuda else torch.float32, device_map="auto" if cuda else "cpu").eval()
         require_gpu_placement(self.model, name)
-        conversation = [{"role": "user", "content": [{"type": "video"}, {"type": "text", "text": PROMPT}]}]
-        self.prompt = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
 
-    def caption(self, frames, frame_numbers, fps):
+    def inputs(self, frames, frame_numbers, fps, text):
+        """Model inputs for one video followed by `text`, as a single user turn."""
+        from transformers.video_utils import VideoMetadata
+        conversation = [{"role": "user", "content": [{"type": "video"}, {"type": "text", "text": text}]}]
+        prompt = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
         # Frames are decoded by decode_frames (no torchcodec needed); the metadata gives the
         # model each frame's timestamp, which Qwen3-VL writes into the prompt.
-        meta = self.VideoMetadata(total_num_frames=len(frames), fps=fps, frames_indices=frame_numbers,
-                                  duration=frame_numbers[-1] / fps)
-        inputs = self.processor(text=[self.prompt], videos=[np.stack([np.asarray(f) for f in frames])],
+        meta = VideoMetadata(total_num_frames=len(frames), fps=fps, frames_indices=frame_numbers,
+                             duration=frame_numbers[-1] / fps)
+        inputs = self.processor(text=[prompt], videos=[np.stack([np.asarray(f) for f in frames])],
                                 video_metadata=[meta], do_sample_frames=False, return_tensors="pt")
-        inputs = inputs.to(self.model.device)
+        return inputs.to(self.model.device)
+
+
+class Qwen3VLCaptioner(Qwen3VL):
+    def caption(self, frames, frame_numbers, fps):
+        inputs = self.inputs(frames, frame_numbers, fps, PROMPT)
         with torch.no_grad():
             gen = self.model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False)
         return self.processor.batch_decode(gen[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0].strip()

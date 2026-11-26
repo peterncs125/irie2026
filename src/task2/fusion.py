@@ -12,7 +12,7 @@ import numpy as np
 
 from src.eval import mrr_at_10
 
-WEIGHT_GRID = np.round(np.arange(0, 1.01, 0.1), 2)
+WEIGHT_GRID = np.round(np.arange(0, 3.01, 0.1), 2)  # an expert can count up to 3x the first one
 
 
 def zscore(s):

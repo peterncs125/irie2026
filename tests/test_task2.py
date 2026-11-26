@@ -50,3 +50,20 @@ def test_answer_ranks_counts_videos_scored_strictly_higher():
     scores = np.array([[0.1, 0.9, 0.5], [0.7, 0.2, 0.7]])
     ranks = answer_ranks(scores, ["a", "b", "c"], ["q1", "q2"], {"q1": "c", "q2": "c"})
     assert ranks.tolist() == [2, 1]  # q2: a tie with "a" counts in the answer's favour
+
+
+def test_rerank_scores_reorders_only_the_top_k():
+    from src.task2.rerank import rerank_scores
+    video_ids = ["a", "b", "c", "d"]
+    fused = np.array([[4.0, 3.0, 2.0, 1.0]])
+    # The re-ranker strongly prefers "b" over "a"; "c" and "d" are outside the top 2.
+    p_yes = {"q": {"a": 0.1, "b": 0.9}}
+    out = rerank_scores(fused, video_ids, ["q"], p_yes, k=2, weight=2.0)
+    assert [video_ids[i] for i in np.argsort(-out[0])] == ["b", "a", "c", "d"]
+
+
+def test_rerank_scores_with_zero_weight_keeps_the_fused_order():
+    from src.task2.rerank import rerank_scores
+    fused = np.array([[1.0, 3.0, 2.0]])
+    out = rerank_scores(fused, ["a", "b", "c"], ["q"], {"q": {"b": 0.1, "c": 0.9}}, k=2, weight=0.0)
+    assert np.argsort(-out[0]).tolist() == [1, 2, 0]
