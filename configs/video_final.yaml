@@ -1,0 +1,15 @@
+# Task 2 final method: two stages.
+#   1. Three experts score every video: SigLIP 2 on 16 frames (best frame), bge-m3 on the
+#      Whisper transcript, and bge-m3 on a Qwen3-VL caption. Their per-query z-scores are added
+#      with weights tuned on train.
+#   2. The top 20 are re-ranked: Qwen3-VL sees each candidate's frames with the query and
+#      answers "is this the video?"; its P(Yes) is added to the fused score with a weight
+#      tuned on train.
+name: video_final
+task: video
+method: rerank
+whisper_model: large-v3
+caption_tag: Qwen3-VL-4B-Instruct_v1
+experts: [frames, transcript, caption]
+rerank:
+  top_k: 20

@@ -27,5 +27,7 @@ uv run python -m src.task1.experts.caption_audio --model nvidia/audio-flamingo-3
 # Task 1: an LLM rewrites every query into a short sound description.
 uv run python -m src.task1.query.rewrite --model Qwen/Qwen2.5-7B-Instruct
 
-# Task 2: speech transcripts.
+# Task 2: speech transcripts, frame embeddings, and a caption of every video.
 uv run python -m src.task2.transcribe --model "${WHISPER_MODEL:-large-v3}"
+uv run python -m src.task2.frames
+uv run python -m src.task2.caption_video

@@ -67,3 +67,13 @@ def test_rerank_scores_with_zero_weight_keeps_the_fused_order():
     fused = np.array([[1.0, 3.0, 2.0]])
     out = rerank_scores(fused, ["a", "b", "c"], ["q"], {"q": {"b": 0.1, "c": 0.9}}, k=2, weight=0.0)
     assert np.argsort(-out[0]).tolist() == [1, 2, 0]
+
+
+def test_ablation_variants_change_one_thing_each():
+    from src.task2.ablations import variants
+    cfg = {"experts": ["frames", "transcript", "caption"], "rerank": {"top_k": 20}}
+    v = variants(cfg)
+    assert set(v) == {"full", "no_rerank", "without_frames", "without_transcript", "without_caption", "rerank_only"}
+    assert v["without_transcript"][1]["experts"] == ["frames", "caption"]
+    assert v["no_rerank"][2] is False and v["full"][2] is True
+    assert "weight" in v["rerank_only"][1]["rerank"] and "weight" not in cfg["rerank"]  # original untouched

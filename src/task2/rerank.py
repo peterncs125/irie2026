@@ -91,25 +91,20 @@ class Reranker(Qwen3VL):
         return float(two[0])
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("config", help="a config with method: rerank")
-    ap.add_argument("--limit", type=int, help="only the first N queries of each split")
-    args = ap.parse_args()
-    cfg = yaml.safe_load(open(args.config))
+def score_pairs(cfg, splits=SPLITS, limit=None):
+    """Score every (query, top-k candidate) pair of `cfg`'s fusion that is not cached yet."""
     from src.task2.pipeline import fused_scores
-
     rcfg = cfg["rerank"]
     out = cache_dir(rerank_tag(rcfg.get("model", DEFAULT_MODEL)))
     out.mkdir(parents=True, exist_ok=True)
     video_ids = data.load_video_ids()
-    fused = fused_scores(cfg, video_ids)
+    fused = fused_scores(dict(cfg), video_ids)
 
     # Work grouped by video, so each video is decoded once for all the queries it is a
     # candidate for.
     done, queries, by_video = {}, {}, {}
-    for split in SPLITS:
-        qs = data.load_queries(split)[: args.limit]
+    for split in splits:
+        qs = data.load_queries(split)[:limit]
         queries.update(zip(qs.query_id, qs["query"]))
         for q, cand in candidates(fused[split][: len(qs)], video_ids, qs.query_id, rcfg["top_k"]).items():
             path = out / f"{q}.json"
@@ -130,6 +125,14 @@ def main():
                 bar.update()
             for q in set(qids):  # write after each video, so an interruption loses little
                 (out / f"{q}.json").write_text(json.dumps(done[q]))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("config", help="a config with method: rerank")
+    ap.add_argument("--limit", type=int, help="only the first N queries of each split")
+    args = ap.parse_args()
+    score_pairs(yaml.safe_load(open(args.config)), limit=args.limit)
 
 
 if __name__ == "__main__":
