@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.common.eval import ndcg_at_10
+from src.common.eval import load_audio_qrels, ndcg_at_10
 from src.significance import paired_test
 from src.task1 import data
 
@@ -35,10 +35,10 @@ def contrast(before, after):
                 mean_loss=delta[losses].mean() if losses.any() else np.nan)
 
 
-def run(folder, out):
-    qids = data.load_queries("train").query_id.tolist()
-    clips = data.load_corpus().sound_id.tolist()
-    labels = data.load_qrels()
+def run(folder, out, audio=data.AUDIO):
+    qids = pd.read_json(audio/"train/queries.jsonl", lines=True).query_id.tolist()
+    clips = pd.read_csv(audio/"corpus.csv").sound_id.tolist()
+    labels = load_audio_qrels(audio/"train/qrels.csv")
     with np.load(folder / "oof.npz", allow_pickle=False) as z:
         if z["query_id"].tolist()!=qids or z["sound_id"].tolist()!=clips:
             raise ValueError("Mismatched benchmark IDs")
@@ -56,7 +56,13 @@ def run(folder, out):
     single = {m:score([m]) for m in MODELS}
     full = score(MODELS)
     reduced = {m:score([x for x in MODELS if x!=m]) for m in MODELS}
-    ref = pd.read_csv(folder.parent/"7b_lab_dense_glimmer/per_query.csv", index_col=0)
+    # Current exports provide their own reference. The original archive kept it separately.
+    path = folder / "rankers.csv"
+    if not path.exists():
+        path = folder.parent / "7b_lab_dense_glimmer/per_query.csv"
+    if not path.exists():
+        raise FileNotFoundError("Missing comparison scores. Run contest export-oof or extract the full replay archive.")
+    ref = pd.read_csv(path, index_col=0)
     if ref.index.tolist()!=qids:
         raise ValueError("Reference query order changed")
     for m, values in dict(single, average=full, qwen_average=reduced["glimmer"]).items():
@@ -88,4 +94,7 @@ def run(folder, out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,default=ROOT/"ablation")
-    run(ROOT/"ablation", parser.parse_args().out)
+    parser.add_argument("--inputs", type=Path, default=ROOT/"ablation")
+    parser.add_argument("--audio", type=Path, default=data.AUDIO)
+    args = parser.parse_args()
+    run(args.inputs, args.out, args.audio)

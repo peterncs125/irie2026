@@ -101,12 +101,18 @@ def main(root, output):
     out+=table("AblationRows",[[label]+[
         r"\textbf{"+fmt(avg(d,k))+"}" if avg(d,k)==v else fmt(avg(d,k))
         for d,v in zip(base,best)] for k,label in zip(variants,tags)])
+    # Compare E against C on exactly the same named requests, never on all 279.
+    out+=table("KnowledgeRows", [
+        [label]+[fmt(avg(d, key+"_"+variant, groups[2]))
+                 for d in base[:2] for variant in ("C","E")]
+        for key,label in (("lab","Qwen4"),("dense","27B"),("terra","Terra"))])
     for letter,key in zip("ABCDEZ",[*variants[:-1],"lab_E","lab"]):
         out+=r"\newcommand{\Jaws"+letter+"}{"+f"{float(cf['train_141'][key]):.3f}"+"}\n"
     out+=table("SingleRows",[[label]+[fmt(avg(d,k+"_single")) for d in new]
                              for k,label in zip(local,brief)])
     rows=[]
-    fusion=read(root/"open_comparison/7b_lab_dense_glimmer/per_query.csv")
+    rankers = root/"open_comparison/ablation/rankers.csv"
+    fusion=read(rankers if rankers.exists() else root/"open_comparison/7b_lab_dense_glimmer/per_query.csv")
     require(set(fusion)==set(full), "Unmatched fusion IDs")
     for k,label in zip(local,brief):
         lost=[q for q in full if float(cf[q][k])<float(cf[q]["original"])]

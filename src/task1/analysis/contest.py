@@ -13,7 +13,7 @@ from src.common.paths import ROOT, RUNS, CACHE
 from src.significance import paired_test
 from src.task1 import data
 from src.task1.analysis.mechanisms import WORK
-from src.task1.analysis.rewrite_study import save
+from src.task1.analysis.rewrite_study import save, tag_for
 from src.task1.learning import adapter, ltr
 from src.task1.learning.features import FeatureBuilder
 from src.task1.query import rewrite
@@ -42,11 +42,44 @@ def prepare(model):
     return texts
 
 
-def precompute(audio_tag, models):
+def training_rewrites(model, ids):
+    """Use matching cached rewrites or materialize train-only text from the study."""
+    source = (WORK.parent / f"{model}.json" if model in ("7b", "lab")
+              else WORK / f"{model}_full.json")
+    tag = TAGS[model]
+    cached = rewrite.load_rewrites(tag) if rewrite.cache_path(tag).exists() else {}
+    if source.exists():
+        raw = json.loads(source.read_text())
+    elif cached:
+        raw = cached
+    else:
+        raise FileNotFoundError(f"Missing {source}. Generate the {model} training rewrites first.")
+    rows = {}
+    for q in ids:
+        row = raw.get(q)
+        lines = row.get("captions") if isinstance(row, dict) else row
+        if (not isinstance(lines, list) or not lines or
+                not all(isinstance(line, str) and line.strip() for line in lines)):
+            raise ValueError(f"Missing or invalid {model} captions for {q}")
+        rows[q] = lines
+    if any(cached.get(q) != lines for q, lines in rows.items()):
+        # Keep the original train+test cache intact and use fresh embeddings.
+        tag = tag_for(model, rows)
+        save(rewrite.cache_path(tag), rows)
+    return tag, rows
+
+
+def precompute(audio_tag, models, train_only=False):
     """Batch text encoding, keeping the existing embed_queries file format."""
     from src.task1.experts.audio_models import load_audio_model
-    queries = pd.concat([data.load_queries(s) for s in ("train", "test")])
-    rewrites = {model: prepare(model) for model in models}
+    splits = ("train",) if train_only else ("train", "test")
+    queries = pd.concat([data.load_queries(s) for s in splits])
+    tags, rewrites = {}, {}
+    for model in models:
+        if train_only:
+            tags[model], rewrites[model] = training_rewrites(model, queries.query_id)
+        else:
+            tags[model], rewrites[model] = TAGS[model], prepare(model)
     posts = {r.query_id: query_pieces(r.title, r.query, "title_query")[0] for r in queries.itertuples()}
     texts = set(posts.values())
     for rows in rewrites.values():
@@ -59,8 +92,10 @@ def precompute(audio_tag, models):
         vectors.update(zip(batch, encoder.embed_text(batch), strict=True))
     for model, rows in rewrites.items():
         for mode in ("rewrite", "rewrite+title_query"):
-            path = CACHE / "text" / f"{audio_tag}_{mode}_{TAGS[model]}.pkl"
-            embs = {}
+            path = CACHE / "text" / f"{audio_tag}_{mode}_{tags[model]}.pkl"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # Preserve test vectors if this tag also serves the contest pipeline.
+            embs = pickle.loads(path.read_bytes()) if train_only and path.exists() else {}
             for q, lines in rows.items():
                 pieces = lines + ([posts[q]] if mode == "rewrite+title_query" else [])
                 embs[q] = np.stack([vectors[t] for t in pieces])
@@ -108,9 +143,12 @@ def evaluate(models, export_oof=False):
     names = cfg["features"]
     shared = [n for n in names if n.startswith("caption_post") or n == "log_duration"]
     for model in models:
-        if not export_oof:
+        if export_oof:
+            tag, _ = training_rewrites(model, train)
+        else:
             prepare(model)
-        builder = FeatureBuilder(dict(cfg, rewrite_tag=TAGS[model]))
+            tag = TAGS[model]
+        builder = FeatureBuilder(dict(cfg, rewrite_tag=tag))
         print("Building", model, flush=True)
         for split, frame in queries.items():
             parts = builder.build(frame, names)
@@ -146,10 +184,21 @@ def evaluate(models, export_oof=False):
             fold_id[held] = fold
         rankers = {m: fit([k for k in features if k in shared or k.startswith(m + "/")])
                    for m in models}
+        # Compute the full comparison on the same folds without loading test queries.
+        scores = dict(rankers, joint=fit(list(features)),
+                      average=np.mean(list(rankers.values()), axis=0),
+                      qwen_average=np.mean([rankers[m] for m in ORIGINAL_MODELS], axis=0))
+        metrics = {}
+        for model, values in scores.items():
+            if not np.isfinite(values).all():
+                raise ValueError(f"Nonfinite scores for {model}")
+            metrics[model] = [ndcg_at_10([clip_ids[i] for i in np.argsort(-row)[:10]], labels[q])
+                              for q, row in zip(train, values, strict=True)]
         folder = DEST / "ablation"
         folder.mkdir(exist_ok=True, parents=True)
         np.savez_compressed(folder / "oof.npz", query_id=train, sound_id=clip_ids,
                             fold=fold_id, **rankers)
+        pd.DataFrame(metrics, index=train).to_csv(folder / "rankers.csv", index_label="query_id")
         return
 
     test = queries["test"].query_id.tolist()
@@ -191,7 +240,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=[*AUDIO, "evaluate", "export-oof"])
     parser.add_argument("--models", nargs="+", choices=TAGS, default=ORIGINAL_MODELS)
+    parser.add_argument("--train-only", action="store_true", help="Precompute only training embeddings")
     args = parser.parse_args()
+    if args.train_only and args.action not in AUDIO:
+        parser.error("--train-only is for embedding precomputation. export-oof already uses train only.")
     if args.action == "export-oof":
         evaluate(list(TAGS), export_oof=True)
     elif args.action == "evaluate":
@@ -199,4 +251,4 @@ if __name__ == "__main__":
             parser.error("evaluate needs the 7b baseline")
         evaluate(args.models)
     else:
-        precompute(args.action, args.models)
+        precompute(args.action, args.models, train_only=args.train_only)
