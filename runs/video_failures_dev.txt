@@ -1,0 +1,159 @@
+weights: {'frames': 1.0, 'transcript': 0.2, 'caption': 1.0}
+13 of 60 dev queries have the answer at rank 2 or lower
+
+====================================================================================================
+q6be137cb: In a social deduction game, the rabbit VTuber keeps getting killed by the same sweet-talking snow elf impostor, and rages at her from beyond the grave.
+answer rank: final 162, stage 1 162, frames 13, transcript 1796, caption 1157
+
+  ANSWER ef5b3fccd1fc  (23 s, P(Yes) not in shortlist)
+    caption:    This video is a compilation of gameplay footage from the game "Among Us," featuring a player character with light blue hair, pointed ears, and a blue bow, overlaid with animated anime-style avatars and Japanese text. The gameplay shows players navigating a spaceship environment with various rooms and equipment, including a power room with a ladder and a control panel. The player character appears  ...
+    transcript: [ko] 모델
+
+  RANKED FIRST cdc236d231b6  (34 s, P(Yes) 0.731)
+    caption:    This is an animated short featuring a cartoon character with pink hair, green gloves, and a crown-like headpiece, who appears distressed in a classroom setting with a chalkboard displaying equations. The character is startled by a sudden appearance of a large, menacing Grim Reaper figure peeking from above, causing panic and fear. The scene escalates as the Grim Reaper is shown in a comically exag ...
+    transcript: [en] We can reopen that again, but I Not looking good for the Grim Reaper right now looking very reefy
+
+====================================================================================================
+q41e24cb6: Why you can exit a metro station named after a city gate and find no gate at all: it was torn down for traffic under colonial rule, and the backlash saved the others.
+answer rank: final 41, stage 1 41, frames 56, transcript 1, caption 343
+
+  ANSWER d6cbc15acd06  (71 s, P(Yes) 0.998)
+    caption:    This video is an educational vlog-style presentation focused on Taiwanese history, featuring a male presenter in a brown jacket and light blue shirt seated at a desk with a laptop, speaking directly to the camera. The video includes animated graphics, such as cartoon characters and illustrated maps, to explain historical concepts, with on-screen text in Chinese that translates to phrases like “Mos ...
+    transcript: [zh] 那為什麼我從西門捷運站出來 看不到西門 為什麼西門捷運站叫西門 因為以前有個台北城 台北城有五個城門 東西南北 今天你其實會看到北門東門南門小門 就是看不到西門 因為它被拆掉了 什麼時候拆的 日治時期 拆除的原因也很簡單 交通考量 城門城牆擋在那邊 交通道路要怎麼安排 把城牆打掉之後 城門也想打掉 但是拆城牆還好 但城門很多當地人 每天從城門進出 對這個建築不是有感情 所以西門被拆掉的時候 群情激憤 你怎麼可以拆這個東西 我每天看到它 我喜歡它 這個日本政府沒有想到 大家只反應那麼極力 後面幾個門就不拆了 因為它保存了其他的城門 這四個門裡面 北門長得特別不一樣 為什麼根本不一樣 不是北門的問題 是另外三個門的問題 下一任政府 中華民國來到台灣之後 多了預算 想要把所有城門 改裝成一個華北式的 封面式的城門 其他三個門都長得比較華麗 北門長得很樓宿 主要是因為當時候的北門 在這個交通規劃  ...
+
+  RANKED FIRST 7c53e92dd984  (10 s, P(Yes) 0.095)
+    caption:    This video is a compilation showcasing the Nagoya City Subway's Ueno Line, featuring aerial views of the cityscape with a red line indicating the train route. The video begins with a logo and text in Japanese, followed by timestamps and station names in Japanese, such as "K 01 かみりだ 上飯田" (K 01 Kami-rida Ueno-ryu) and "K 02 へいあんとおり 平安通" (K 02 Heian-dori Heian-dori). A train is shown in a still image ...
+    transcript: [ja] 名古屋市へ
+
+====================================================================================================
+qe82fc517: What happens when you slowly crush something that's designed to explode?
+answer rank: final 38, stage 1 38, frames 37, transcript 2333, caption 29
+
+  ANSWER a24b1f016e91  (20 s, P(Yes) not in shortlist)
+    caption:    This video is a compilation-style footage showcasing a mechanical test conducted inside a concrete safety bunker, as indicated by the on-screen text. The setting features a large, industrial-grade hydraulic press labeled "PROFI PRESS," which is positioned above a flat, metallic platform. Initially, a single bullet is placed on the platform, and the press descends to crush it, followed by the addit ...
+    transcript: [en] Closed Captioning provided by the Imperial News Network.
+
+  RANKED FIRST 714ede6d47ef  (16 s, P(Yes) 0.562)
+    caption:    This video is a compilation showcasing the crushing of various glass objects using a heavy hydraulic press. The setting is an industrial or laboratory environment with a dark green background and a metallic platform. The video features no people or animals; instead, it focuses on glass items such as an orange glass pepper, a blue glass sphere, a yellow glass lemon, and a rainbow-colored glass cyli ...
+    transcript: [en] Thank you.
+
+====================================================================================================
+q914c6bce: Two people race to collect cups: whoever stacks the row of cups into a single stack first wins.
+answer rank: final 7, stage 1 7, frames 13, transcript 1, caption 50
+
+  ANSWER b9a67bf0f3b5  (22 s, P(Yes) 0.095)
+    caption:    This is a lively indoor game footage featuring two participants navigating a course marked by red cones. The setting is a spacious room with wooden walls, large windows, and a carpeted floor, where an audience sits on benches to the side. One participant, wearing a blue shirt, pink skirt, and a yellow headband, runs energetically while the other, dressed in a gray shirt and black pants, follows cl ...
+    transcript: [en] Spread out two rows of cups on the floor. Players run to the end of their row and grab the end cup. They race to place it on the center cup. They keep running from one end to the other, grabbing one cup at a time. Gameplay continues until all their cups are stacked. First player done wins the game. You dig it? Subscribe.
+
+  RANKED FIRST 24af729ca2b8  (106 s, P(Yes) 0.924)
+    caption:    This video is a fast-paced game footage featuring a speed cup stacking challenge in a modern, brightly lit indoor setting with large glass windows and a sleek, minimalist design. Two women and two men participate in the activity, with the women wearing casual, colorful outfits — one in a purple sleeveless top and patterned pants, the other in a yellow Hello Kitty sweatshirt and plaid skirt. The me ...
+    transcript: [zh] 开始 绿色 黑色没有 蓝色 全错 全对 OK 稳一稳 走
+
+====================================================================================================
+qe31b7e81: A compilation of funny pottery wheel fails; in one clip someone's hair gets caught in it.
+answer rank: final 5, stage 1 10, frames 6, transcript 972, caption 8
+
+  ANSWER 776d9e246122  (57 s, P(Yes) 0.679)
+    caption:    This video is a compilation showcasing various individuals engaged in pottery-making, primarily focusing on wheel-throwing techniques in a studio setting. The scenes feature multiple potters, including a woman with glasses and a bun, a man with a beard and tattoos, and others wearing aprons and casual clothing like t-shirts and caps, all working with clay on pottery wheels. The setting is a well-l ...
+    transcript: [en] He scared me to death.
+
+  RANKED FIRST b604a8ef6526  (62 s, P(Yes) 1.000)
+    caption:    This video is a compilation showcasing various individuals engaged in pottery-making at different studios or workshops. The scenes feature people of varying appearances, including a woman in a light jacket and apron, a man in a yellow shirt, a woman with tattoos, and others in casual attire like hoodies and shorts. They are seen working with clay on pottery wheels, shaping vessels, and using tools ...
+    transcript: [en] I'm okay, yeah. Press it against the block. Takin' his innuendo. Got some in my eye. Why didn't I?
+
+====================================================================================================
+qca52ebe5: Latte art shaped like a rose.
+answer rank: final 5, stage 1 5, frames 2, transcript 12, caption 41
+
+  ANSWER 306d4dbdcdd8  (19 s, P(Yes) 0.500)
+    caption:    This is a tutorial-style video showcasing the art of latte art. The setting is a coffee shop, with a close-up view of a barista’s hands as they pour steamed milk from a metal pitcher into a white ceramic cup filled with espresso. The barista, wearing a white shirt and blue jeans, skillfully creates a delicate leaf pattern in the milk foam. The camera then shifts to show the barista using a thermom ...
+    transcript: [en] Can I call you Rose?
+
+  RANKED FIRST a22a91cd5633  (34 s, P(Yes) 1.000)
+    caption:    This is a close-up tutorial-style video showcasing the art of latte art being created in a white ceramic cup filled with orange-colored coffee, likely a pumpkin spice latte or similar seasonal brew. A person, whose hands are visible but not their face or clothing, holds the cup steady while pouring steamed milk from a metallic pitcher, creating intricate white patterns that evolve into a floral de ...
+    transcript: [en] Stuff
+
+====================================================================================================
+q4f013fe1: In a Minecraft hide-and-seek collab, a VTuber who insists she has never gotten angry instantly and silently raises an axe the moment someone teases her about her height.
+answer rank: final 4, stage 1 4, frames 305, transcript 5, caption 9
+
+  ANSWER 3e4080ab7926  (32 s, P(Yes) 0.042)
+    caption:    This video is a split-screen gameplay recording featuring a Minecraft world on the top half and an anime-style female character with long brown hair and a white veil on the bottom half. The Minecraft gameplay shows a player exploring a vibrant, blocky cityscape with pink cherry blossom trees, modern buildings, and a tall tower, while the anime character reacts with various expressions, including s ...
+    transcript: [ja] やっぱりね、怒らないって言ってましたもんね 怒ったことない ここここここ 怒ったことないですよね 怒ったことないから チュピシュはー 身長足りて いやー! 速い 斧構えるの速いって 怒ったことないって言いました 斧構えるの速すぎだろ 無言で
+
+  RANKED FIRST 6acfe74cc436  (39 s, P(Yes) 0.562)
+    caption:    This video is a compilation featuring animated characters and Minecraft gameplay, with Japanese text overlays. The animated characters, styled in anime fashion, have long, colorful hair—primarily blue and pink—and wear outfits like dresses or uniforms with accessories such as chokers and bows. One character, with light blue hair and a choker, appears in multiple frames, smiling and winking, while  ...
+    transcript: [ja] 後輩ちゃん達、身長でなら殴ってもいい先輩の筆頭になってない? スーちゃんって殴りやすい先輩なのかな? ふふふ アホ毛入れなくても3メートルだし! え、なんかさすがに今 え!? アホ毛込みでソフィアよりも身長が低い先輩 わしより背が低いですのじゃ? ぐあああああ うーん、なんて言うんだろうな ほんと… えっと… ちっちゃくてかわいいなって思ってます! まあでも正直に言うといっぱい殴ってほしいよね まああの、許すとは言っていないけれど ふふふふ やっぱね、殴ってもらった方がね こっちも殴りやすくていい ふふふふ こっちが殴らないとは言っていない
+
+====================================================================================================
+q14657530: A table tennis point where a lob has so much backspin it bounces back over the net, and the opponent lunges all the way across, even switching his grip for extra reach, to return it before it hits the floor and win the point.
+answer rank: final 2, stage 1 1, frames 1, transcript 99, caption 2
+
+  ANSWER 9bd11d42666c  (14 s, P(Yes) 0.679)
+    caption:    This is a sports clip featuring a table tennis match between two male players on a professional court. The player in the black shirt and shorts is seen making a dynamic, high-speed return, while his opponent in a bright green shirt and gray shorts reacts with agility. The court is surrounded by branded banners, including “Ganten” and “188BET,” and the table itself has a distinctive purple and gold ...
+    transcript: [en] Oh My goodness What's it on the replay? I think Satya did just get his bounty before it touched the table, but that is a one in a million moment
+
+  RANKED FIRST 9f57f7d8d58c  (12 s, P(Yes) 0.971)
+    caption:    This video is a compilation showcasing impressive trick shots, beginning with a man in a gray t-shirt and dark pants sitting on a staircase, surrounded by orange ping pong balls and red cups, as he attempts to hit a target with a ping pong ball while seated. The scene transitions to a living room setting where two men, one in a dark blue shirt and the other in a gray shirt, are playing ping pong o ...
+    transcript: [en] Come on, get up there.
+
+====================================================================================================
+q107ea394: A video showing every kind of spike move Captain Falcon has in Super Smash Bros.
+answer rank: final 2, stage 1 2, frames 81, transcript 1468, caption 1
+
+  ANSWER 44180f627463  (7 s, P(Yes) 0.119)
+    caption:    This video is a game footage clip from Super Smash Bros. for the Nintendo Switch, showcasing Captain Falcon’s “Three Spikes” combo move. The scene takes place on the floating island stage, with a large waterfall and distant floating platforms in the background. Captain Falcon, dressed in his iconic blue and red racing suit with a helmet, performs a series of aerial attacks against Peach, who is we ...
+    transcript: [en] What the f-
+
+  RANKED FIRST a9d93512397c  (60 s, P(Yes) 0.679)
+    caption:    This video is a compilation of gameplay footage from the fighting game Super Smash Bros. for Nintendo Switch, showcasing Falcon’s move set. The setting is a vibrant, colorful stage with a town backdrop, featuring a track with railings and a scenic landscape. The characters in the video are two fighters: one is a red-clad character with a mask (likely a custom or alternate character), and the other ...
+    transcript: [nn] (no speech)
+
+====================================================================================================
+qd40dc75f: A station name song for the Tsukuba Express, with a dark blue route map.
+answer rank: final 2, stage 1 1, frames 8, transcript 1054, caption 3
+
+  ANSWER 9b28d568b3a4  (62 s, P(Yes) 0.378)
+    caption:    This video is a compilation showcasing the Tokyo Metro Tozai Line (TX) route, presented through a series of aerial satellite map views with overlaid text in Japanese. Each segment highlights a specific station along the line, marked with a blue line and numbered from TX 02 to TX 18, accompanied by station names in Japanese and their translations in English. The video includes a brief visual of a T ...
+    transcript: [ja] 秋葉原新大勝町 爆起の
+
+  RANKED FIRST 30186d9535d7  (63 s, P(Yes) 0.679)
+    caption:    This video is a compilation showcasing a train journey along the Toei Asakusa Line, specifically the "Emergency Express" service, as indicated by the on-screen text. The footage features aerial views of urban landscapes in Tokyo, with the camera tracking the train’s route as it moves through various districts. The timestamps on the screen indicate the train’s progress, starting at 12:00 and ending ...
+    transcript: [ja] 大宮公園 藤島 南桜井 風見市 真賀山戸
+
+====================================================================================================
+q6a5e8ea1: Man in black T shirt spending a day eating in Osaka, Japan
+answer rank: final 2, stage 1 11, frames 74, transcript 4, caption 12
+
+  ANSWER d3a8c15968bc  (53 s, P(Yes) 0.940)
+    caption:    This video is a vlog-style food challenge set in Osaka, Japan, where two individuals attempt to eat cheap street food while staying within a budget. The video begins with a shot of a large red crab statue above a restaurant, followed by scenes of various affordable Japanese street foods like gyoza, takoyaki, and dango skewers, each with price tags displayed on-screen. The participants, dressed in  ...
+    transcript: [en] I'm currently in Osaka, Japan, and I haven't eaten anything all day. Let's see how much street food we can get with about $15. Kids, I'm gonna tell you up front, this challenge does not go according to plan. However, I thought I started off pretty clean. 500 yen for these gyoza, not bad at all. But stop two is where we ran into some issues, though. I spent the remainder of the budget on this nine- ...
+
+  RANKED FIRST eb37e8b912f3  (97 s, P(Yes) 0.993)
+    caption:    This video is a vlog-style food tour through a bustling Japanese street market, likely in Osaka, showcasing various street foods and desserts. The setting is vibrant and crowded, with neon signs, colorful storefronts, and busy pedestrians. The main character, a man wearing a dark t-shirt with a logo and a cap, is seen sampling different foods, including skewered meat, tempura shrimp, and a dessert ...
+    transcript: [en] This is everything I ate for $20 at a street food market in Japan. I'm currently in Osaka's Dotonbori Market, which is loaded up with basically every type of food you can imagine. But for my first bite, I stuck with the OGs and picked up some freshly cooked takoyaki for just about $4. These are basically fresh clumps of octopus, cooked in batter, rolled into spheres, and sauced up. Now, though the ...
+
+====================================================================================================
+qcc41bd41: A girl vlogs the start of her trip abroad, including footage from inside the plane.
+answer rank: final 2, stage 1 1, frames 13, transcript 4, caption 1
+
+  ANSWER 49f219db3337  (58 s, P(Yes) 0.924)
+    caption:    This video is a compilation-style vlog capturing various moments from a travel journey, starting with a woman walking through a bustling street in Thailand, passing by a McDonald’s and a Burger King. The scene transitions to an airport, where a man and a woman assist a child in navigating the terminal, followed by a shot of a person selecting a movie on an airplane’s in-flight entertainment screen ...
+    transcript: [hi] हाई, मैं जसली, मैं और मेरा बॉइफिर्ड आये हैं थाइलेंड ट्रिप पे, येस, वैसे तो देने को मुझे एक फ्लार भी कभी गिफ्ट नहीं करेगा, लेकिन इस बार इसने मुझे इंटरनाशनल ट्रिप गिफ्ट कर दी, सीरिसली, मैं अतलब ये सुनने के बाद मेरे प खाया पिया फ्लाइट में, मतलब इतनी अच्छी सर्वेज यार, इंडिया वाली फ्लाइट में तो पानी दे दे, बहुत बड़ी बात है, उसके बाद हमारा धर्ती पे पहला कदम थाइलेंड की, येस, और जब हमने पैर रखा, तो क्या ग ...
+
+  RANKED FIRST 1f0293a41975  (47 s, P(Yes) 0.991)
+    caption:    This video is a vlog-style recording documenting a Korean meal experience, likely from a travel or food review series titled "Yudabini Haryuk ep.66: The First Meal of a New Job." The video begins with a close-up of a meal consisting of rice, soup, and a spicy noodle dish, followed by scenes of the person preparing to leave, including a brief shot of a coffee cup and a suitcase. The vlogger, a woma ...
+    transcript: [ko] 드디어 첫 출근날. 첫날부터 꾸르륵거리면 창피할 것 같아서 아침은 든든하게 먹었습니다. 첫 출근날은 무난하게 셔츠와 자켓을 입었습니다. 이 회사는 패션 회사란 자유복장이라 했는데 첫날이라 여기저기 인사 다니길 뻔해서 이렇게 입었어요. 차 막힐까봐 많이 서둘러와서 사무실 앞에서 30분 기다렸습니다. 첫날이라 짐이 좀 많아요. 오전에 여기저기 인사 돌고 과장님과 스페인 음식 먹었어요. 첫날부터 고기 썰었습니다. 배불렀는데 고기는 다 먹었어요. 양치하러 온 김에 찍어봤어요. 오늘 귀찮아서 여름 생육하고 와서 생머리에요. 첫 출근 왓츠인라이트 찍어야지 라고 전날밤에 생각했는데 가방을 미리 안 챙겨둔거에요. 그래서 밤 11시에 다급하게 짐을 꾸렸답니다. 오늘 첫날이라 크게 할 일이 없어서 그루베어 여기저기 들어가서  ...
+
+====================================================================================================
+q67577721: A lawyer explains how to protect your rights when dealing with the police after an incident.
+answer rank: final 2, stage 1 5, frames 8, transcript 3, caption 11
+
+  ANSWER 5665d8876405  (26 s, P(Yes) 0.999)
+    caption:    This is a tutorial-style video featuring a man seated at a wooden desk in an office setting, wearing a black polo shirt with white trim and a watch on his left wrist. He speaks directly to the camera, gesturing with his hands as he delivers advice, with Chinese text overlays appearing on screen to emphasize key points. The text includes phrases like “Don’t follow the case details” and “Don’t belie ...
+    transcript: [zh] 被警察通知去做筆錄 該怎麼辦呢? 你要注意以下這三點 第一,不要隨便聊案情 在沒有錄音錄語的情況之下 不要跟警察聊這些事情 因為你不知道對方是不是正在靠你的話 第二,不要亂回答 你可以保持緘默 你也可以說你忘記了 但就是不要因為包裝而讓 否則這個筆錄之後會非常的難修改 第三,千萬不要相信警察說沒有什麼事 只要你是嫌疑人或者是被告 就絕對不可能是沒有什麼事情 如果不知道該怎麼做 你可以帶一個律師陪你去做筆錄 才不會吃大虧 關注書醫師,實話說法
+
+  RANKED FIRST 953fecd2022f  (19 s, P(Yes) 1.000)
+    caption:    This is a tutorial-style video featuring a man seated at a desk in an office setting, speaking directly to the camera. He is wearing a black polo shirt with white trim and a watch on his left wrist. The office has a wooden desk, a black office chair, and a small potted plant in the background. On the desk, there is a nameplate with Chinese characters that translate to "Attorney Su Wen-Ju." The man ...
+    transcript: [zh] 路上遇到警察臨檢 注意這件事情 如果沒有特殊狀況 警察臨檢的時候 他只能做兩件事情 一個查驗你的三分 第二個看你有沒有酒假 沒有搜索票錢或是假 他不能無辜搜身 更不能無辜的搜你身 例如開車門 開車廂 搬你的包包 通通都不行 如果你認為有違法 你必須要當場提出意義 甚至可以跟他請求配查 關注蘇韻詩 實話說法
+

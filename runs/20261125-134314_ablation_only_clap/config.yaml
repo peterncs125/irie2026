@@ -1,0 +1,14 @@
+name: ablation_only_clap
+task: audio
+method: fusion
+rewrite_tag: Qwen2.5-7B-Instruct_v2
+adapter:
+  lam: 10
+features:
+- audio_rewrite@clap_fusion_w10
+- audio_rewrite_post@clap_fusion_w10
+- adapter@clap_fusion_w10
+- log_duration
+ltr:
+  C: 1.0
+  n_neg: 20

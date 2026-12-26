@@ -1,0 +1,13 @@
+part,step,load s,n,unit,mean s,median s,max s,corpus h (est.)
+t1_offline,embed audio clap_fusion_w10,6.3,30,clip,0.116,0.031,1.485,0.07
+t1_offline,embed audio clap_msa_w10,4.3,30,clip,0.15,0.039,1.936,0.09
+t1_offline,embed audio peav_large_w30,4.3,30,clip,0.556,0.128,7.018,0.35
+t1_offline,caption Qwen2-Audio-7B-Instruct,9.2,30,clip,1.942,1.55,5.178,1.2
+t1_offline,caption audio-flamingo-3-hf,9.5,30,clip,1.407,1.026,3.655,0.87
+t1_query,LLM rewrite,8.1,10,query,0.912,0.702,2.342,
+t1_query,embed + score + combine,16.9,10,query,0.092,0.074,0.165,
+t2_offline,Whisper large-v3 transcript,2.5,30,video,2.359,1.488,11.762,2.09
+t2_offline,decode 16 frames (1 thread),0.0,30,video,0.106,0.09,0.576,0.09
+t2_offline,SigLIP 2 embed 16 frames,4.1,30,video,0.195,0.195,0.196,0.17
+t2_query,stage 1 (embed + score + fuse),4.0,10,query,0.026,0.025,0.033,
+t2_query,stage 2 (decode + re-rank top 20),5.6,10,query,12.11,11.437,16.317,

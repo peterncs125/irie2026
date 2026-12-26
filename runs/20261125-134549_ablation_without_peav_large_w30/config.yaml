@@ -1,0 +1,21 @@
+name: ablation_without_peav_large_w30
+task: audio
+method: fusion
+rewrite_tag: Qwen2.5-7B-Instruct_v2
+adapter:
+  lam: 10
+features:
+- audio_rewrite@clap_fusion_w10
+- audio_rewrite_post@clap_fusion_w10
+- adapter@clap_fusion_w10
+- audio_rewrite@clap_msa_w10
+- audio_rewrite_post@clap_msa_w10
+- adapter@clap_msa_w10
+- caption_post:Qwen2-Audio-7B-Instruct_v1
+- caption_rewrite:Qwen2-Audio-7B-Instruct_v1
+- caption_post:audio-flamingo-3-hf_v1
+- caption_rewrite:audio-flamingo-3-hf_v1
+- log_duration
+ltr:
+  C: 1.0
+  n_neg: 20
