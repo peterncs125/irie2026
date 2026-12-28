@@ -1,6 +1,14 @@
 # IR final project: text→audio (Task 1), text→video (Task 2), Research Exploration
 
-Team 1. This branch (`final-submission`) holds the code for all three parts of the final project and
+Team 1.
+
+| member | student ID |
+|---|---|
+| Chun Sing Ng | R14922186 |
+| Yun Han Wu | R13922135 |
+| Jui Chieh Ko | P14922001 |
+
+This branch (`final-submission`) holds the code for all three parts of the final project and
 the steps to reproduce every submitted result. Everything runs from the command line; no step asks for
 manual input, manual query rewriting, or manual selection of results.
 
