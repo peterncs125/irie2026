@@ -17,7 +17,7 @@ manual input, manual query rewriting, or manual selection of results.
 | Task 1, base system | 14 scores, one ranker (7B rewriter). Train nDCG@10 0.346, public 0.345 | `bash scripts/audio_final.sh` | RTX A4500 20 GB; re-run on Colab A100 | index 2.7 h once, then minutes |
 | Task 1, final submissions | four rankers averaged + LoRA fine-tuned PE-AV text scores (train 0.376, public 0.387); the same + cross-encoder re-ranking of the top 20 (train 0.379, public 0.390) | `uv run python -m task1_final.four_rewriters` then `bash task1_final/run_final.sh` | Colab A100 (40 GB / 80 GB) | about 1 h + 10 min |
 | Task 2 | MRR@10 0.766 train, 0.847 dev | `bash scripts/video_final.sh` | RTX A4500 20 GB | captions 4.5 h once, re-ranking 70 min |
-| Research Exploration | tables and figures of the report section | `python3 scripts/report_rows.py --root runs/20261226_research --out generated.tex` | CPU (from archived per-query scores); generation on 2× RTX 3090 | seconds; full regeneration: see `docs/rewrite_reproduction.md` |
+| Research Exploration | tables and figures of the report section | `python3 scripts/report_rows.py --root runs/20261226_research --out generated.tex` | CPU (from archived per-query scores); generation on 2× RTX 3090 | seconds |
 
 **One command per part** (each is a thin wrapper around the steps below; run from this folder):
 
@@ -141,10 +141,10 @@ Our other selected Task 2 submission (public 0.7775, the mixed-score variant des
 python3 scripts/report_rows.py --root runs/20261226_research --out generated.tex   # the tables, from archived per-query scores
 python3 runs/20261226_research/timing/summary.py                                   # per-post cost of each rewriter
 ```
-Both need only the Python standard library. Regenerating the rewrites and similarities with the
-open-weight models, and retraining the rankers, is described step by step in
-[docs/rewrite_reproduction.md](docs/rewrite_reproduction.md) and
-[docs/ensemble_ablation.md](docs/ensemble_ablation.md).
+Both need only the Python standard library. What each archived file holds is described in the README of
+that folder ([runs/20261226_research/README.md](runs/20261226_research/README.md)). To regenerate the
+rewrites and retrain the rankers from scratch with the open-weight models (GPU), see sections 3 and 4 of
+[docs/rewrite_reproduction.md](docs/rewrite_reproduction.md).
 
 ## Where a re-run can differ
 

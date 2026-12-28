@@ -1,6 +1,6 @@
 # Research Exploration 重現指南
 
-> 註（2026-12-28 打包時加）：本文提到的 `IRIE-research-replay.zip` 驗證包不在這次繳交的程式碼包內；封存的逐題分數在 `runs/20261226_research/`，可用 `bash run_research.sh` 重建報告表格。
+> 註（2026-12-28 打包時加）：在這次繳交的程式碼包裡，第 1 節用到的 `IRIE-research-replay.zip` 不需要，也沒有附上。封存的逐題分數已經放在 `runs/20261226_research/`，在 repo 根目錄執行 `bash run_research.sh` 就能重建報告表格。第 3、4 節（從頭重新生成、重訓排序器）不需要這個 zip。
 
 [研究問題與結果](research_exploration.md) ｜ [五折驗證與模型移除](ensemble_ablation.md)
 
