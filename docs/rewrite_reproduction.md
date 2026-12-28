@@ -1,6 +1,6 @@
 # Research Exploration 重現指南
 
-> 註（2026-12-28 打包時加）：交到 NTU COOL 的壓縮檔裡，`IRIE-research-replay/` 已經解壓好，放在程式碼資料夾 `irie2026-final/` 的旁邊。所以第 1 節的 `unzip` 可以跳過，其餘指令在 `irie2026-final/` 裡照原樣執行（12/28 用它跑過表格核對，結果是 PASS）。這個資料夾沒有放上 GitHub（181 MB，內含由比賽資料算出的分數矩陣）；只有程式碼時，在根目錄執行 `bash run_research.sh`，一樣能從 `runs/20261226_research/` 重建報告表格。第 3、4 節不需要這個資料夾。
+> 註（2026-12-28 打包時加）：交到 NTU COOL 的壓縮檔裡，這個驗證包已經解壓好，放在 `runs/20261226_research/IRIE-research-replay/`。所以下面「解壓」那一步可以跳過，指令裡的 `../IRIE-research-replay` 請換成這個路徑，並在程式碼資料夾的根目錄執行（12/28 用它跑過表格核對，結果是 PASS）。這個資料夾沒有放上 GitHub（181 MB，內含由比賽資料算出的分數矩陣）；只有程式碼時，在根目錄執行 `bash run_research.sh`，一樣能從 `runs/20261226_research/` 重建報告表格。第 3、4 節不需要這個資料夾。
 
 [研究問題與結果](research_exploration.md) ｜ [五折驗證與模型移除](ensemble_ablation.md)
 
