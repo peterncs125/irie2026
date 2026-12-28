@@ -55,7 +55,8 @@ LoRA (rank 8, α 16) on the attention matrices of PE-AV's text encoder: 44 matri
 parameters (0.34% of the encoder's 321 M). The audio encoder is frozen, so the cached clip vectors stay
 valid. Loss per training query: each relevant clip against the clips judged 0 for that query and 32 random
 clips nobody judged relevant (softmax, temperature 0.05, weighted by the grade), plus a term that keeps
-the embeddings of about 4,000 caption sentences close to the original encoder's. Batch 16, seed 0. Five
+the embeddings of 3,217 caption sentences (all distinct sentences of the Audio Flamingo captions) close
+to the original encoder's. Batch 16, seed 0. Five
 models are trained on four folds each and embed the held-out training queries; a sixth model trained on
 all training queries embeds the test queries.
 

@@ -42,8 +42,10 @@ Method and results: [Task 1](docs/task1.md), [Task 1 final submissions](task1_fi
 | Package manager | [uv](https://docs.astral.sh/uv/) 0.13.9 | uv 0.14.0 | pip |
 | Other | | llama.cpp tag `b13019` (commit 7f6ead1), ffmpeg 6.1.1 | llama.cpp tag `b13019` |
 
-System RAM: the figures above are what the machines had, not a measured requirement. We did not
-record peak RAM use for the full pipeline; every run was on a machine with 124 GB or more.
+System RAM: the figures above are what the machines had, not a measured requirement. Measured so far:
+the fine-tuning and re-ranking steps (`task1_final/run_final.sh`) peaked at 7.1 GB of RAM in use and
+17.0 GB of GPU memory (Colab L4, 53 GB RAM, 28 December). Peak RAM of the indexing and rewriting steps
+was not recorded; those ran on machines with 124 GB or more.
 
 GPU memory needed: 20 GB for the base systems of Task 1 and Task 2; 37 GB for the largest of the three
 extra rewriters of the Task 1 final submissions (a 24 GB card is enough for the fine-tuning and re-ranking
@@ -155,13 +157,21 @@ We state this plainly so that the numbers can be read correctly.
   from raw audio would repeat the 2.7 h index and the 1 h of rewriting; language-model outputs can
   differ slightly between runs and machines, so a from-scratch run is expected to reproduce the scores
   closely but not necessarily every ranking.
+- **The packaged commands on a different GPU** (28 December): `task1_final/run_final.sh` from this
+  package, run on a Colab L4 (22.5 GB) from the same cache, finished in 11 minutes. Training nDCG@10:
+  0.3760 with the fine-tuned scores (A100: 0.3761) and 0.3805 with re-ranking (A100: 0.3787; the nested
+  re-ranking weights differ in two of the five folds, the weight used for the test queries is the same,
+  0.3). Against the submitted files, the top ten holds the same ten clips for 197 and 192 of the 200
+  test queries (mean overlap 9.98 and 9.96 of 10) and the same order for 168 and 164. The fine-tuning
+  is trained again on each run, and a different GPU model gives slightly different weights; the two
+  A100 runs gave identical files.
 - `task1_final/four_rewriters.py` and `task1_final/build_llama.sh` are the command-line form of cells 5 to 10 of the
   Colab notebook. The notebook is what was actually run; the two files were checked for syntax and
   against the notebook, not executed end to end on a GPU.
 - `task1_final/build_scores.py`, `task1_final/lora_ft.py`, `task1_final/ce_rerank.py` and `task1_final/verify.py` are the code
   that produced the submissions (run on Colab as scripts). After being moved into `task1_final/` they were
-  run again end to end on a small synthetic copy of the data (CPU, stand-in models) to check that the
-  packaged commands work.
+  run again on a small synthetic copy of the data (CPU, stand-in models) and then on the real data
+  (the L4 run above).
 - **Task 2** and the **generation steps of Research Exploration** were run by one member on the
   workstation and the lab server; they were not re-run on a second machine.
 - Models and rules: Tasks 1 and 2 use only open-weight models that run locally; nothing is sent to an
