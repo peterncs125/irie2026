@@ -149,7 +149,8 @@ rewrites and retrain the rankers from scratch with the open-weight models (GPU),
 The NTU COOL submission also holds archived similarity and score matrices in
 `runs/20261226_research/IRIE-research-replay/` (181 MB; not in the Git repository). They are optional. With them, one
 command compares the generated table rows with a stored reference (it passed on 28 December), and section 1 of the
-guide describes the fuller check:
+guide describes the fuller check. What the bundle is and how it is put together is in
+[docs/replay_bundle.md](docs/replay_bundle.md) (in Chinese):
 ```bash
 python3 scripts/verify_research.py runs/20261226_research/IRIE-research-replay
 ```
