@@ -146,14 +146,17 @@ that folder ([runs/20261226_research/README.md](runs/20261226_research/README.md
 rewrites and retrain the rankers from scratch with the open-weight models (GPU), see sections 3 and 4 of
 [docs/rewrite_reproduction.md](docs/rewrite_reproduction.md).
 
-The NTU COOL submission also holds archived similarity and score matrices in
-`runs/20261226_research/IRIE-research-replay/` (181 MB; not in the Git repository). They are optional. With them, one
-command compares the generated table rows with a stored reference (it passed on 28 December), and section 1 of the
-guide describes the fuller check. What the bundle is and how it is put together is in
-[docs/replay_bundle.md](docs/replay_bundle.md) (in Chinese):
+**Replay bundle.** Model-generated rewrites are hard to reproduce exactly, so the similarity and score matrices of
+the original run were archived (181 MB). They are in the `final-submission` branch on GitHub, at
+[`runs/20261226_research/IRIE-research-replay/`](https://github.com/peterncs125/irie2026/tree/final-submission/runs/20261226_research/IRIE-research-replay).
+With that folder in place, one command compares the generated table rows with a stored reference, and section 1 of
+the guide describes the fuller check that also redoes the ranking:
 ```bash
 python3 scripts/verify_research.py runs/20261226_research/IRIE-research-replay
 ```
+The bundle is collected from `runs/` by `scripts/make_replay_bundle.py`; that script gathers files that sections 3
+and 4 of the guide produce, it does not generate them. What each file is and where it comes from is in
+[docs/replay_bundle.md](docs/replay_bundle.md) (in Chinese).
 
 ## Where a re-run can differ
 

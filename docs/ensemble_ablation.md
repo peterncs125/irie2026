@@ -1,6 +1,6 @@
 # 7B 勝負與模型移除實驗
 
-> 註（2026-12-28 打包時加）：交到 NTU COOL 的壓縮檔裡，這個驗證包已經解壓好，放在 `runs/20261226_research/IRIE-research-replay/`。所以下面「解壓」那一步可以跳過，指令裡的 `../IRIE-research-replay` 請換成這個路徑，並在程式碼資料夾的根目錄執行（12/28 用它跑過表格核對，結果是 PASS）。這個資料夾沒有放上 GitHub（181 MB，內含由比賽資料算出的分數矩陣）；只有程式碼時，在根目錄執行 `bash run_research.sh`，一樣能從 `runs/20261226_research/` 重建報告表格。這個驗證包是什麼、每個檔案從哪裡來、怎麼打包，見 [replay_bundle.md](replay_bundle.md)。
+> 註（2026-12-29）：驗證包已經解壓好，放在 GitHub 的 `final-submission` 分支：[`runs/20261226_research/IRIE-research-replay/`](https://github.com/peterncs125/irie2026/tree/final-submission/runs/20261226_research/IRIE-research-replay)。所以下面「解壓」那一步可以跳過，指令裡的 `../IRIE-research-replay` 請換成這個路徑，並在 repo 根目錄執行（用它跑過表格核對，結果是 PASS）。沒有這個資料夾時，在根目錄執行 `bash run_research.sh`，一樣能從 `runs/20261226_research/` 重建報告表格。這個驗證包是什麼、每個檔案從哪裡來、怎麼打包，見 [replay_bundle.md](replay_bundle.md)。
 
 ## 直接驗證封存結果
 

@@ -9,5 +9,3 @@ cache/
 
 # Run outputs (configs, scores, rankings, submissions); results are summarised in docs/
 runs/
-# archived matrices shipped only in the course submission (181 MB)
-runs/20261226_research/IRIE-research-replay/

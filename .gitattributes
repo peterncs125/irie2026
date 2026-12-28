@@ -1,0 +1,2 @@
+# the replay bundle carries checksums, so its files must be stored and checked out byte for byte
+runs/20261226_research/IRIE-research-replay/** -text
