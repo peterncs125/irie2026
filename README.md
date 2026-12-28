@@ -146,6 +146,13 @@ that folder ([runs/20261226_research/README.md](runs/20261226_research/README.md
 rewrites and retrain the rankers from scratch with the open-weight models (GPU), see sections 3 and 4 of
 [docs/rewrite_reproduction.md](docs/rewrite_reproduction.md).
 
+The NTU COOL submission also contains the folder `IRIE-research-replay/` next to this one (181 MB of archived
+similarity and score matrices; not in the Git repository). With it, one command compares the generated table
+rows with a stored reference (it passed on 28 December), and section 1 of the guide describes the fuller check:
+```bash
+python3 scripts/verify_research.py ../IRIE-research-replay
+```
+
 ## Where a re-run can differ
 
 - **Task 1 base system**: scores differ slightly between machines (GPU model, batch sizes of the language
