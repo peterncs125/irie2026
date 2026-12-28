@@ -42,9 +42,9 @@ Method and results: [Task 1](docs/task1.md), [Task 1 final submissions](task1_fi
 
 | | workstation (Task 1 base, Task 2) | Google Colab (Task 1 final submissions) | lab server (Research Exploration) |
 |---|---|---|---|
-| OS | Ubuntu 24.04.5 LTS (kernel 6.8), x86-64 | Ubuntu 24.04.5 LTS | not recorded |
+| OS | Ubuntu 24.04.5 LTS (kernel 6.8), x86-64 | Ubuntu 24.04.5 LTS | Ubuntu 22.04 LTS |
 | GPU | NVIDIA RTX A4500, 20 GB (driver 580.178, CUDA 13.0) | NVIDIA A100-SXM4, 40 GB (12/26) and 80 GB (12/27), driver 580.82.07 | 2× NVIDIA RTX 3090, 24 GB each |
-| CPU / RAM | AMD Ryzen 9 7950X, 124 GB | 12 vCPU Xeon 2.20 GHz, 167 GB | not recorded |
+| CPU / RAM | AMD Ryzen 9 7950X, 124 GB | 12 vCPU Xeon 2.20 GHz, 167 GB | AMD Ryzen Threadripper 3990X (64 cores), 128 GB |
 | Python | 3.11.18 | 3.11.18 (virtual environment made by uv) | 3.12 |
 | PyTorch | 2.15.0 (CUDA 13.2 build) | 2.15.0+cu132, transformers 5.24.0, scikit-learn 1.9.1, numpy 2.4.6 | 2.8.0+cu128 (see `docs/rewrite_reproduction.md`) |
 | Package manager | [uv](https://docs.astral.sh/uv/) 0.13.9 | uv 0.14.0 | pip |
