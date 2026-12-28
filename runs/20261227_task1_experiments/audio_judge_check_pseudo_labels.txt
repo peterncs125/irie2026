@@ -1,0 +1,101 @@
+training queries with labels and judge scores: 279 of 279; judged pairs: 18527 train (66 per query), 13248 test; rankers: ['7b', 'avg4']
+
+1. THE JUDGE'S SCORE BY TRUE GRADE (score = log P(yes) - log P(no); z = standardised inside the query)
+          true_label  pairs  mean_score  median_score  mean_z_in_query
+             grade 2    651      -0.549        -0.541            0.339
+             grade 1    387      -0.589        -0.557            0.254
+             grade 0    466      -0.585        -0.604            0.197
+not judged by people  17023      -0.719        -0.677           -0.024
+   within a query, the judge puts a relevant clip above another candidate 0.591 of the time (0.5 = coin flip)
+   relevant above a clip people judged 0: 0.517;  grade 2 above grade 1: 0.561
+
+2. HOW OFTEN A CLIP IS RELEVANT, BY THE RANKER'S RANK (out-of-fold ranker)
+ranker        band  pairs  relevant  judged_0  not_judged  judge_heard
+    7b      rank 1    279     0.355     0.068       0.577          1.0
+    7b   ranks 2-5   1116     0.198     0.064       0.738          1.0
+    7b  ranks 6-10   1395     0.122     0.034       0.844          1.0
+    7b ranks 11-20   2790     0.066     0.029       0.904          1.0
+    7b ranks 21-50   8370     0.030     0.021       0.949          1.0
+  avg4      rank 1    279     0.351     0.075       0.573          1.0
+  avg4   ranks 2-5   1116     0.215     0.057       0.728          1.0
+  avg4  ranks 6-10   1395     0.131     0.042       0.827          1.0
+  avg4 ranks 11-20   2790     0.071     0.034       0.895          1.0
+  avg4 ranks 21-50   8370     0.030     0.020       0.950          1.0
+
+3. RULES FOR 'THE JUDGE IS CONFIDENT THIS CLIP FITS' (training queries; test columns are counts only)
+ranker                                 rule  pairs  queries  relevant  grade2  judged_0  not_judged  in_top10  rel_in_top10  at_11_50  rel_at_11_50  test_pairs  test_queries
+    7b                   top 1 of the query    279      279     0.140   0.090     0.032       0.828        78         0.397       157         0.038         201           200
+    7b                   top 2 of the query    558      279     0.113   0.077     0.036       0.851       134         0.351       324         0.037         400           200
+    7b                   top 3 of the query    837      279     0.112   0.076     0.036       0.852       209         0.316       475         0.046         601           200
+    7b     score >= 0.08 (top 10% of pairs)   1853      149     0.085   0.059     0.037       0.878       410         0.239      1112         0.048        1169            93
+    7b      score >= 0.33 (top 5% of pairs)    927      103     0.095   0.059     0.041       0.864       232         0.267       529         0.043         582            70
+    7b      score >= 0.58 (top 2% of pairs)    371       66     0.108   0.059     0.051       0.841       106         0.264       207         0.053         220            45
+    7b                             z >= 1.5   1441      278     0.106   0.067     0.035       0.859       354         0.282       800         0.052        1009           199
+    7b                             z >= 2.0    586      260     0.116   0.075     0.034       0.850       152         0.316       325         0.037         378           176
+    7b top 1 of the query and score >= 0.08    149      149     0.168   0.114     0.040       0.792        48         0.458        83         0.024          94            93
+  avg4                   top 1 of the query    279      279     0.140   0.090     0.032       0.828        81         0.383       150         0.053         201           200
+  avg4                   top 2 of the query    558      279     0.113   0.077     0.036       0.851       136         0.360       310         0.042         400           200
+  avg4                   top 3 of the query    837      279     0.112   0.076     0.036       0.852       202         0.342       473         0.047         601           200
+  avg4     score >= 0.08 (top 10% of pairs)   1853      149     0.085   0.059     0.037       0.878       387         0.271      1091         0.043        1169            93
+  avg4      score >= 0.33 (top 5% of pairs)    927      103     0.095   0.059     0.041       0.864       224         0.290       515         0.043         582            70
+  avg4      score >= 0.58 (top 2% of pairs)    371       66     0.108   0.059     0.051       0.841        98         0.296       199         0.055         220            45
+  avg4                             z >= 1.5   1441      278     0.106   0.067     0.035       0.859       333         0.300       792         0.061        1009           199
+  avg4                             z >= 2.0    586      260     0.116   0.075     0.034       0.850       146         0.363       316         0.041         378           176
+  avg4 top 1 of the query and score >= 0.08    149      149     0.168   0.114     0.040       0.792        52         0.423        76         0.039          94            93
+
+4. PASS / FAIL: confident clips the ranker put at ranks 11-50, against the ranker's own ranks 6-10
+   PASS = relevant more often even at the low end of the +- range; 'above, not sure' = higher but within the range
+ranker                                 rule  confident_at_11_50  relevant  plus_minus  ranks_6_10  all_11_50 verdict
+    7b                   top 1 of the query                 157     0.038       0.030       0.122      0.039    FAIL
+    7b                   top 2 of the query                 324     0.037       0.021       0.122      0.039    FAIL
+    7b                   top 3 of the query                 475     0.046       0.019       0.122      0.039    FAIL
+    7b     score >= 0.08 (top 10% of pairs)                1112     0.048       0.013       0.122      0.039    FAIL
+    7b      score >= 0.33 (top 5% of pairs)                 529     0.043       0.017       0.122      0.039    FAIL
+    7b      score >= 0.58 (top 2% of pairs)                 207     0.053       0.031       0.122      0.039    FAIL
+    7b                             z >= 1.5                 800     0.052       0.015       0.122      0.039    FAIL
+    7b                             z >= 2.0                 325     0.037       0.021       0.122      0.039    FAIL
+    7b top 1 of the query and score >= 0.08                  83     0.024       0.033       0.122      0.039    FAIL
+  avg4                   top 1 of the query                 150     0.053       0.036       0.131      0.041    FAIL
+  avg4                   top 2 of the query                 310     0.042       0.022       0.131      0.041    FAIL
+  avg4                   top 3 of the query                 473     0.047       0.019       0.131      0.041    FAIL
+  avg4     score >= 0.08 (top 10% of pairs)                1091     0.043       0.012       0.131      0.041    FAIL
+  avg4      score >= 0.33 (top 5% of pairs)                 515     0.043       0.017       0.131      0.041    FAIL
+  avg4      score >= 0.58 (top 2% of pairs)                 199     0.055       0.032       0.131      0.041    FAIL
+  avg4                             z >= 1.5                 792     0.061       0.017       0.131      0.041    FAIL
+  avg4                             z >= 2.0                 316     0.041       0.022       0.131      0.041    FAIL
+  avg4 top 1 of the query and score >= 0.08                  76     0.039       0.044       0.131      0.041    FAIL
+
+5. CONFIDENT 'NO' INSIDE THE RANKER'S TOP 10 (a useful 'no' marks clips that are rarely relevant)
+ranker                                 rule  top10_pairs_marked  relevant_if_marked  relevant_if_not
+    7b score <= -1.55 (lowest 10% of pairs)                 214               0.140            0.179
+    7b score <= -1.24 (lowest 20% of pairs)                 466               0.127            0.185
+    7b score <= -0.99 (lowest 30% of pairs)                 709               0.128            0.192
+  avg4 score <= -1.55 (lowest 10% of pairs)                 222               0.153            0.190
+  avg4 score <= -1.24 (lowest 20% of pairs)                 475               0.143            0.196
+  avg4 score <= -0.99 (lowest 30% of pairs)                 708               0.143            0.202
+
+6. PREVIEW: nDCG@10 when confident clips among the ranker's top 50 get a bonus of w standard deviations
+   (best_diff and p are for the best w of the row, picked on these same queries: read them as an upper bound)
+ranker                                 rule  w=0.5  w=1.0  w=2.0  w=4.0  best_diff      p
+    7b                   (the ranker alone) 0.3485 0.3485 0.3485 0.3485        NaN    NaN
+    7b                   top 1 of the query 0.3510 0.3497 0.3424 0.3187     0.0025 0.1217
+    7b                   top 2 of the query 0.3528 0.3521 0.3417 0.3058     0.0043 0.0477
+    7b                   top 3 of the query 0.3508 0.3490 0.3361 0.2935     0.0022 0.4119
+    7b     score >= 0.08 (top 10% of pairs) 0.3476 0.3495 0.3394 0.3204     0.0010 0.7934
+    7b      score >= 0.33 (top 5% of pairs) 0.3512 0.3520 0.3438 0.3315     0.0035 0.3369
+    7b      score >= 0.58 (top 2% of pairs) 0.3486 0.3474 0.3408 0.3340     0.0001 0.9128
+    7b                             z >= 1.5 0.3514 0.3520 0.3346 0.2901     0.0035 0.5521
+    7b                             z >= 2.0 0.3522 0.3503 0.3407 0.3093     0.0037 0.0904
+    7b top 1 of the query and score >= 0.08 0.3500 0.3504 0.3457 0.3326     0.0019 0.4303
+  avg4                   (the ranker alone) 0.3684 0.3684 0.3684 0.3684        NaN    NaN
+  avg4                   top 1 of the query 0.3714 0.3719 0.3657 0.3422     0.0036 0.3472
+  avg4                   top 2 of the query 0.3722 0.3712 0.3626 0.3269     0.0039 0.1755
+  avg4                   top 3 of the query 0.3699 0.3675 0.3516 0.3064     0.0015 0.6142
+  avg4     score >= 0.08 (top 10% of pairs) 0.3691 0.3674 0.3550 0.3314     0.0007 0.7283
+  avg4      score >= 0.33 (top 5% of pairs) 0.3711 0.3709 0.3634 0.3491     0.0027 0.2564
+  avg4      score >= 0.58 (top 2% of pairs) 0.3700 0.3695 0.3611 0.3538     0.0016 0.4753
+  avg4                             z >= 1.5 0.3721 0.3691 0.3529 0.3061     0.0038 0.3135
+  avg4                             z >= 2.0 0.3723 0.3733 0.3624 0.3315     0.0049 0.3028
+  avg4 top 1 of the query and score >= 0.08 0.3700 0.3698 0.3655 0.3518     0.0016 0.4729
+
+total 0.2 min

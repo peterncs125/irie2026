@@ -1,0 +1,28 @@
+rewriter models: 4; sampled 7B rewrites: 10; judge file: /content/drive/MyDrive/irie2026_data/repro_task1/night/judge.json; test queries judged: 200/200
+
+RESULTS (train, 5-fold out-of-fold nDCG@10; diff, 95% CI and paired p against 'compared_with')
+              variant                    group  train_ndcg compared_with    diff  ci_low  ci_high      p
+                 base              first stage      0.3485                   NaN     NaN      NaN    NaN
+           models_avg                  average      0.3684          base  0.0199  0.0038   0.0357 0.0152
+             self_avg                  average      0.3490          base  0.0005 -0.0090   0.0099 0.9180
+              all_avg                  average      0.3610    models_avg -0.0074 -0.0196   0.0051 0.2478
+      judge1_base_k20          judge, weight 1      0.3346          base -0.0139 -0.0318   0.0036 0.1235
+       judge_base_k20 judge, one fitted weight      0.3520          base  0.0035 -0.0036   0.0107 0.3354
+      judge1_base_k50          judge, weight 1      0.3296          base -0.0189 -0.0385   0.0008 0.0583
+       judge_base_k50 judge, one fitted weight      0.3504          base  0.0019 -0.0061   0.0099 0.6495
+judge1_models_avg_k20          judge, weight 1      0.3555    models_avg -0.0129 -0.0316   0.0053 0.1733
+ judge_models_avg_k20 judge, one fitted weight      0.3611    models_avg -0.0073 -0.0152   0.0002 0.0623
+judge1_models_avg_k50          judge, weight 1      0.3426    models_avg -0.0258 -0.0480  -0.0038 0.0211
+ judge_models_avg_k50 judge, one fitted weight      0.3605    models_avg -0.0079 -0.0180   0.0019 0.1187
+  judge1_self_avg_k20          judge, weight 1      0.3391      self_avg -0.0100 -0.0262   0.0064 0.2403
+   judge_self_avg_k20 judge, one fitted weight      0.3543      self_avg  0.0052 -0.0015   0.0123 0.1378
+  judge1_self_avg_k50          judge, weight 1      0.3322      self_avg -0.0168 -0.0363   0.0024 0.0870
+   judge_self_avg_k50 judge, one fitted weight      0.3465      self_avg -0.0025 -0.0112   0.0059 0.5827
+   judge1_all_avg_k20          judge, weight 1      0.3452       all_avg -0.0158 -0.0326   0.0010 0.0669
+    judge_all_avg_k20 judge, one fitted weight      0.3555       all_avg -0.0055 -0.0107  -0.0012 0.0150
+   judge1_all_avg_k50          judge, weight 1      0.3400       all_avg -0.0211 -0.0404  -0.0019 0.0312
+    judge_all_avg_k50 judge, one fitted weight      0.3525       all_avg -0.0085 -0.0153  -0.0024 0.0084
+
+Nothing here fits more than one number on the training queries.
+A test query the judge did not reach keeps its first-stage order.
+total 12.3 min

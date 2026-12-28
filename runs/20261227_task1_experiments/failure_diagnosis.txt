@@ -1,0 +1,44 @@
+279 training queries with at least one relevant clip; mean nDCG@10 = 0.3485
+
+1. Rank of the best relevant clip under the learned combination (all queries)
+           queries  mean_ndcg  share
+best_rank                           
+1-10           212      0.459  0.760
+11-20           25      0.000  0.090
+21-50           13      0.000  0.047
+51-200          23      0.000  0.082
+over 200         6      0.000  0.022
+
+2. The 67 queries that score 0: where is their best relevant clip?
+   under the learned combination:
+           queries  share
+best_rank                
+1-10             0  0.000
+11-20           25  0.373
+21-50           13  0.194
+51-200          23  0.343
+over 200         6  0.090
+   under the best single score (any of the 13):
+                      queries  share
+best_rank_any_single                
+1-10                       41  0.612
+11-20                       4  0.060
+21-50                      15  0.224
+51-200                      5  0.075
+over 200                    2  0.030
+   of these, a single score had a relevant clip in its own top 10 for 41 queries
+
+3. Ceiling of a perfect re-ranker (now: 0.3485)
+reorder top K perfectly  mean nDCG@10  share of relevant clips inside top K
+                 top 10        0.4936                                 0.346
+                 top 20        0.6189                                 0.477
+                 top 50        0.7548                                 0.656
+                top 100        0.8425                                 0.769
+                top 200        0.9192                                 0.861
+
+4. By post type (keyword rule: a link; else a film/game/show/song word; else other)
+            queries  mean_ndcg  share_zero  best_in_top10  best_in_11_50  best_beyond_50  ceiling_top50
+post_type                                                                                              
+link             53      0.268       0.377          0.623          0.170           0.208          0.626
+media word       55      0.261       0.291          0.709          0.164           0.127          0.680
+other           171      0.402       0.181          0.819          0.117           0.064          0.819

@@ -1,0 +1,75 @@
+sampled 7B rewrites: 5 at t07, 5 at t10; rewriter models: 4
+
+RESULTS (train, 5-fold out-of-fold nDCG@10; diff, 95% CI and paired p against 'compared_with')
+     variant            group  train_ndcg compared_with                                note    diff  ci_low  ci_high      p
+        base      one rewrite      0.3485               the final method: greedy 7B rewrite     NaN     NaN      NaN    NaN
+      t07_s1      one rewrite      0.3400          base              one sampled 7B rewrite -0.0085 -0.0227   0.0049 0.2272
+      t07_s2      one rewrite      0.3433          base              one sampled 7B rewrite -0.0052 -0.0175   0.0067 0.3964
+      t07_s3      one rewrite      0.3374          base              one sampled 7B rewrite -0.0111 -0.0240   0.0017 0.0898
+      t07_s4      one rewrite      0.3468          base              one sampled 7B rewrite -0.0017 -0.0137   0.0101 0.7837
+      t07_s5      one rewrite      0.3515          base              one sampled 7B rewrite  0.0030 -0.0113   0.0180 0.6863
+      t10_s1      one rewrite      0.3307          base              one sampled 7B rewrite -0.0178 -0.0316  -0.0041 0.0113
+      t10_s2      one rewrite      0.3427          base              one sampled 7B rewrite -0.0058 -0.0208   0.0090 0.4667
+      t10_s3      one rewrite      0.3426          base              one sampled 7B rewrite -0.0059 -0.0216   0.0100 0.4759
+      t10_s4      one rewrite      0.3401          base              one sampled 7B rewrite -0.0084 -0.0212   0.0044 0.1910
+      t10_s5      one rewrite      0.3460          base              one sampled 7B rewrite -0.0025 -0.0148   0.0098 0.6936
+         lab      one rewrite      0.3565          base           rewrite by a larger model  0.0080 -0.0119   0.0278 0.4316
+       dense      one rewrite      0.3556          base           rewrite by a larger model  0.0071 -0.0142   0.0291 0.5172
+     glimmer      one rewrite      0.3587          base           rewrite by a larger model  0.0102 -0.0103   0.0308 0.3306
+   t07_avg_2       same model      0.3488          base      greedy + 1 sampled 7B rewrites  0.0003 -0.0080   0.0082 0.9386
+   t07_avg_3       same model      0.3506          base      greedy + 2 sampled 7B rewrites  0.0021 -0.0068   0.0107 0.6379
+   t07_avg_4       same model      0.3486          base      greedy + 3 sampled 7B rewrites  0.0001 -0.0091   0.0091 0.9821
+   t07_avg_5       same model      0.3492          base      greedy + 4 sampled 7B rewrites  0.0007 -0.0084   0.0096 0.8786
+   t07_avg_6       same model      0.3502          base      greedy + 5 sampled 7B rewrites  0.0016 -0.0071   0.0104 0.7149
+    t07_only       same model      0.3499          base          5 sampled 7B rewrites only  0.0014 -0.0088   0.0115 0.7815
+   t10_avg_2       same model      0.3473          base      greedy + 1 sampled 7B rewrites -0.0012 -0.0102   0.0080 0.7875
+   t10_avg_3       same model      0.3468          base      greedy + 2 sampled 7B rewrites -0.0017 -0.0116   0.0087 0.7560
+   t10_avg_4       same model      0.3472          base      greedy + 3 sampled 7B rewrites -0.0013 -0.0114   0.0085 0.7910
+   t10_avg_5       same model      0.3451          base      greedy + 4 sampled 7B rewrites -0.0034 -0.0135   0.0063 0.4952
+   t10_avg_6       same model      0.3463          base      greedy + 5 sampled 7B rewrites -0.0022 -0.0121   0.0075 0.6692
+    t10_only       same model      0.3434          base          5 sampled 7B rewrites only -0.0051 -0.0166   0.0059 0.3655
+self_avg_all       same model      0.3490          base greedy + all 10 sampled 7B rewrites  0.0005 -0.0090   0.0099 0.9180
+models_avg_2 different models      0.3613          base                            7b + lab  0.0128 -0.0009   0.0266 0.0674
+models_avg_3 different models      0.3684          base                    7b + lab + dense  0.0199  0.0056   0.0347 0.0058
+models_avg_4 different models      0.3684          base          7b + lab + dense + glimmer  0.0199  0.0038   0.0357 0.0152
+     all_avg             both      0.3610  models_avg_4   4 models + 10 sampled 7B rewrites -0.0074 -0.0196   0.0051 0.2478
+
+ONE MODEL AGAINST SEVERAL MODELS: several rewrites by the 7B model against one rewrite by each model
+  same_model different_models  same_minus_different  ci_low  ci_high      p
+   t07_avg_2     models_avg_2               -0.0124 -0.0261   0.0008 0.0694
+   t07_avg_3     models_avg_3               -0.0178 -0.0321  -0.0045 0.0106
+   t07_avg_4     models_avg_4               -0.0198 -0.0344  -0.0050 0.0080
+   t07_avg_6     models_avg_4               -0.0182 -0.0321  -0.0041 0.0114
+   t10_avg_2     models_avg_2               -0.0140 -0.0273  -0.0010 0.0415
+   t10_avg_3     models_avg_3               -0.0216 -0.0359  -0.0078 0.0028
+   t10_avg_4     models_avg_4               -0.0212 -0.0365  -0.0053 0.0076
+   t10_avg_6     models_avg_4               -0.0220 -0.0365  -0.0074 0.0030
+self_avg_all     models_avg_4               -0.0193 -0.0337  -0.0052 0.0083
+
+CHOICE OF SAMPLES: greedy + (rankers - 1) sampled rewrites, over every choice of the samples
+temperature  rankers  choices   mean  lowest  highest
+        t07        2        5 0.3503  0.3472   0.3535
+        t07        3       10 0.3513  0.3472   0.3539
+        t07        4       10 0.3510  0.3474   0.3532
+        t07        5        5 0.3516  0.3492   0.3539
+        t07        6        1 0.3502  0.3502   0.3502
+        t10        2        5 0.3522  0.3473   0.3566
+        t10        3       10 0.3490  0.3450   0.3523
+        t10        4       10 0.3494  0.3455   0.3539
+        t10        5        5 0.3474  0.3451   0.3498
+        t10        6        1 0.3463  0.3463   0.3463
+
+HOW DIFFERENT THE SAMPLED REWRITES ARE from the greedy rewrite (training posts)
+sample  identical_to_greedy  shared_word_share  captions_per_post
+t07_s1                0.172              0.590               1.37
+t07_s2                0.151              0.581               1.39
+t07_s3                0.161              0.569               1.37
+t07_s4                0.161              0.577               1.36
+t07_s5                0.151              0.576               1.36
+t10_s1                0.072              0.488               1.35
+t10_s2                0.068              0.494               1.41
+t10_s3                0.054              0.467               1.38
+t10_s4                0.079              0.501               1.35
+t10_s5                0.082              0.509               1.38
+
+total 12.0 min

@@ -1,6 +1,6 @@
 """Re-order the first K clips of the selected system with a text cross-encoder (retrieve, then re-rank).
 
-    uv run python -m final.ce_rerank <output_folder> [--ft-dir DIR] [--judge judge.json] [--model BAAI/bge-reranker-v2-m3]
+    uv run python -m task1_final.ce_rerank <output_folder> [--ft-dir DIR] [--judge judge.json] [--model BAAI/bge-reranker-v2-m3]
                                [--time-online 10] [--compare submitted.csv] [--stats]
 
 The cross-encoder reads the forum post together with a clip's generated captions and gives one relevance

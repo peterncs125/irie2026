@@ -1,0 +1,24 @@
+synthetic posts: 4478; rewriter models: 4
+
+RESULTS (train, 5-fold out-of-fold nDCG@10; diff, 95% CI and paired p against 'compared_with')
+             variant                      group  train_ndcg compared_with    diff  ci_low  ci_high      p
+                base            one ranker (7B)      0.3485                   NaN     NaN      NaN    NaN
+         syn_add_l10            one ranker (7B)      0.3494          base  0.0009 -0.0042   0.0063 0.7515
+        syn_add_l100            one ranker (7B)      0.3451          base -0.0034 -0.0103   0.0034 0.3345
+     syn_replace_l10            one ranker (7B)      0.3430          base -0.0055 -0.0183   0.0070 0.3902
+    syn_replace_l100            one ranker (7B)      0.3461          base -0.0024 -0.0152   0.0098 0.7009
+        both_replace            one ranker (7B)      0.3460          base -0.0025 -0.0147   0.0097 0.6793
+          models_avg average of rewriter models      0.3684          base  0.0199  0.0038   0.0357 0.0152
+     avg_syn_add_l10 average of rewriter models      0.3664    models_avg -0.0020 -0.0096   0.0058 0.6175
+    avg_syn_add_l100 average of rewriter models      0.3593    models_avg -0.0090 -0.0162  -0.0022 0.0118
+ avg_syn_replace_l10 average of rewriter models      0.3607    models_avg -0.0077 -0.0204   0.0048 0.2335
+avg_syn_replace_l100 average of rewriter models      0.3681    models_avg -0.0003 -0.0135   0.0122 0.9640
+    avg_both_replace average of rewriter models      0.3625    models_avg -0.0058 -0.0184   0.0066 0.3644
+
+CHECKS on the synthetic posts (first 500): how often a post ranks its own clip first with the plain text vector
+    audio_model  synthetic_posts  own_clip_ranked_first_before_adapter  change_of_W_from_identity_l10  change_of_W_from_identity_l100
+clap_fusion_w10             4478                                 0.034                          0.232                           0.103
+   clap_msa_w10             4478                                 0.034                          0.231                           0.097
+ peav_large_w30             4478                                 0.044                          0.200                           0.080
+
+total 4.3 min

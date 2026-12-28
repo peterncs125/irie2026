@@ -1,8 +1,8 @@
 # External models and data
 
 Tasks 1 and 2 use only open-weight models that run locally; nothing is sent to a closed model or an API.
-They download from Hugging Face on first use (`scripts/setup.sh`, `final/four_rewriters.py`,
-`final/run_final.sh`). The Research Exploration section additionally reports a comparison with GPT
+They download from Hugging Face on first use (`scripts/setup.sh`, `task1_final/four_rewriters.py`,
+`task1_final/run_final.sh`). The Research Exploration section additionally reports a comparison with GPT
 sessions (see `runs/20261226_research/README.md`); those outputs are not part of any submission.
 
 | model / data | licence | task | used for |

@@ -35,9 +35,9 @@ training queries; steps A and B were kept because the public scores moved the sa
 
 ```bash
 bash scripts/setup.sh                    # cached index (clip embeddings, captions, 7B rewrites); 2.7 h on an A100
-bash final/build_llama.sh                # llama.cpp server, tag b13019
-uv run python -m final.four_rewriters    # rewrites of the three larger models, four rankers, average
-bash final/run_final.sh                  # score tables, LoRA fine-tuning, re-ranking, comparison with the submitted files
+bash task1_final/build_llama.sh                # llama.cpp server, tag b13019
+uv run python -m task1_final.four_rewriters    # rewrites of the three larger models, four rankers, average
+bash task1_final/run_final.sh                  # score tables, LoRA fine-tuning, re-ranking, comparison with the submitted files
 ```
 
 | step | file | reads | writes | time on an A100 | GPU |
@@ -83,4 +83,4 @@ frame scores, an audio LLM as judge, pseudo-labels, synthetic training posts, a 
 stronger fine-tuning, fine-tuning of the two CLAP models, clip priors, ranker bagging). None of it is part
 of the submitted systems. Results and conclusions are in [docs/experiment_log.md](../docs/experiment_log.md).
 They are kept as a record; run them from the repository root with `PYTHONPATH=.`, for example
-`PYTHONPATH=. uv run python final/experiments/mix.py runs/mix --mode ablate`.
+`PYTHONPATH=. uv run python task1_final/experiments/mix.py runs/mix --mode ablate`.

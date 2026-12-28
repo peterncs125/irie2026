@@ -1,0 +1,62 @@
+RE-ORDER THE FIRST K WITH A TEXT CROSS-ENCODER (BAAI/bge-reranker-v2-m3); first stage = the selected system, 0.3761
+19160 (post, captions) pairs scored in 26 s = 1.4 ms per pair, GPU peak 2.6 GiB
+inside the top 10 the cross-encoder ranks a relevant clip above another clip 58.3% of the time (50% = chance)
+
+HONEST ESTIMATE (weights chosen on four folds, applied to the fifth)
+     reranker  first_k  honest_train_ndcg    diff      p  ci_low  ci_high  wins  ties  losses                                              weights_per_fold weights_for_test  in_sample_best                                      file
+cross-encoder       10             0.3713 -0.0048 0.1668 -0.0118   0.0014    53   169      57 [(0.75, 0.0), (0.2, 0.0), (0.2, 0.0), (0.0, 0.0), (0.2, 0.0)]       (0.3, 0.0)          0.3795 submission_crossencoder_first10__avg4.csv
+cross-encoder       20             0.3787  0.0026 0.6275 -0.0077   0.0130    88   112      79  [(0.5, 0.0), (0.5, 0.0), (0.5, 0.0), (0.3, 0.0), (0.3, 0.0)]       (0.3, 0.0)          0.3819 submission_crossencoder_first20__avg4.csv
+
+RE-RUN AGAINST THE SUBMITTED FILE: {'test_queries': 200, 'same_top10_and_order': 200, 'same_top10_set': 200, 'same_top1': 200}
+
+COMPARISONS (train, out-of-fold; second minus first)
+                                                                               comparison  first  second    diff  ci_low  ci_high      p  wins  ties  losses
+                           one ranker (7b, 14 scores) -> average of 4 rankers (14 scores) 0.3485  0.3684  0.0199  0.0038   0.0357 0.0152   102    97      80
+one ranker (7b, 14 scores) -> final (fine-tuning + cross-encoder on the first 20, nested) 0.3485  0.3787  0.0302  0.0129   0.0474 0.0013   120    87      72
+                         14 scores -> selected system (14 + fine-tuned PE-AV text scores) 0.3684  0.3761  0.0077 -0.0025   0.0184 0.1512    87   119      73
+                              selected system -> + cross-encoder on the first 20 (nested) 0.3761  0.3787  0.0026 -0.0077   0.0130 0.6275    88   112      79
+                      14 scores -> + fine-tuning + cross-encoder on the first 20 (nested) 0.3684  0.3787  0.0103 -0.0019   0.0232 0.1103   100   100      79
+                              selected system -> + cross-encoder on the first 10 (nested) 0.3761  0.3713 -0.0048 -0.0118   0.0014 0.1668    53   169      57
+                                          judged clips only: 14 scores -> selected system 0.8432  0.8392 -0.0040 -0.0098   0.0012 0.1509    55   167      57
+                    judged clips only: selected system -> + cross-encoder on the first 20 0.8392  0.8422  0.0030 -0.0022   0.0082 0.2838    32   221      26
+
+LABELS
+training queries with labels: 279; judgments per query: mean 8.26, median 8, min 1, max 24; per query on average 3.05 with grade 2, 2.02 with grade 1, 3.19 judged 0; share of all (query, clip) pairs that were judged: 0.37%
+
+WHO SITS AT EACH RANK OF THE SELECTED SYSTEM (training queries)
+       ranks  judged_relevant  judged_0  not_judged  relevant_clips_per_query
+      rank 1            0.355     0.079       0.566                      0.35
+   ranks 2-5            0.226     0.062       0.712                      0.90
+  ranks 6-10            0.123     0.039       0.837                      0.62
+      top 10            0.187     0.052       0.760                      1.87
+ ranks 11-20            0.072     0.031       0.897                      0.72
+ ranks 21-50            0.031     0.020       0.949                      0.92
+ranks 51-100            0.009     0.011       0.980                      0.44
+share of a query's relevant clips found in the first K: {10: 0.444, 20: 0.571, 50: 0.732, 100: 0.816}
+rank of the first relevant clip (number of queries): {'rank_1': 99, 'ranks_2_to_10': 120, 'ranks_11_to_20': 21, 'ranks_21_to_100': 28, 'beyond_100': 11}
+queries with nDCG@10 = 0: 60 of 279
+CEILING, a perfect re-ordering of the first K (selected system now 0.3761): {10: 0.5295, 20: 0.6545, 50: 0.7921, 100: 0.8585}
+
+TIMING
+{"load_model_s": 7.1, "model_parameters": 567755777, "model": "BAAI/bge-reranker-v2-m3", "pairs": 19160, "batch_seconds": 26.1, "ms_per_pair_batched": 1.36, "batch": 64, "max_length": 384, "gpu_gib_batched": 2.59, "online_per_query": {"n": 10, "pairs_per_query": 40, "mean_s": 0.0698, "median_s": 0.0645, "max_s": 0.1028, "gpu_gib": 1.39}, "rerun": {"test_queries": 200, "same_top10_and_order": 200, "same_top10_set": 200, "same_top1": 200}, "total_s": 53.4, "gpu_name": "NVIDIA A100-SXM4-80GB"}
+
+EVERY WEIGHT (in-sample)
+ first_k  w_cross_encoder  w_judge  train_ndcg
+      10             0.00      0.0      0.3761
+      10             0.10      0.0      0.3773
+      10             0.20      0.0      0.3794
+      10             0.30      0.0      0.3795
+      10             0.50      0.0      0.3768
+      10             0.75      0.0      0.3769
+      10             1.00      0.0      0.3766
+      10             1.50      0.0      0.3721
+      20             0.00      0.0      0.3761
+      20             0.10      0.0      0.3782
+      20             0.20      0.0      0.3808
+      20             0.30      0.0      0.3819
+      20             0.50      0.0      0.3816
+      20             0.75      0.0      0.3758
+      20             1.00      0.0      0.3711
+      20             1.50      0.0      0.3643
+
+total 0.9 min

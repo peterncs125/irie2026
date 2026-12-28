@@ -1,0 +1,36 @@
+RESULTS (train, 5-fold out-of-fold nDCG@10); diff and p against all14 of the same rankers
+                                  variant rankers  scores  train_ndcg    diff      p
+                                    all14      7b      14      0.3485     NaN    NaN
+                        +2 peav_large_w30      7b      16      0.3483 -0.0002 0.9680
+                        +3 peav_large_w30      7b      17      0.3479 -0.0006 0.9184
+                          +2 clap_msa_w10      7b      16      0.3454 -0.0031 0.5519
+                          +3 clap_msa_w10      7b      17      0.3481 -0.0004 0.9208
+                       +2 clap_fusion_w10      7b      16      0.3460 -0.0025 0.5684
+                       +3 clap_fusion_w10      7b      17      0.3434 -0.0051 0.2420
+             +2 of every fine-tuned model      7b      20      0.3466 -0.0019 0.7291
+             +3 of every fine-tuned model      7b      23      0.3467 -0.0018 0.7617
+every fine-tuned model replaces its own 3      7b      14      0.3484 -0.0001 0.9922
+       +2 peav_large_w30 and clap_msa_w10      7b      18      0.3463 -0.0022 0.6809
+       +3 peav_large_w30 and clap_msa_w10      7b      20      0.3478 -0.0007 0.9001
+    +2 peav_large_w30 and clap_fusion_w10      7b      18      0.3468 -0.0017 0.7443
+    +3 peav_large_w30 and clap_fusion_w10      7b      20      0.3458 -0.0027 0.6423
+      +2 clap_msa_w10 and clap_fusion_w10      7b      18      0.3456 -0.0029 0.5993
+      +3 clap_msa_w10 and clap_fusion_w10      7b      20      0.3442 -0.0043 0.4262
+                                    all14    avg4      14      0.3684     NaN    NaN
+                        +2 peav_large_w30    avg4      16      0.3761  0.0077 0.1512
+                        +3 peav_large_w30    avg4      17      0.3738  0.0055 0.3789
+                          +2 clap_msa_w10    avg4      16      0.3638 -0.0046 0.4281
+                          +3 clap_msa_w10    avg4      17      0.3616 -0.0068 0.2584
+                       +2 clap_fusion_w10    avg4      16      0.3642 -0.0042 0.2878
+                       +3 clap_fusion_w10    avg4      17      0.3670 -0.0014 0.7642
+             +2 of every fine-tuned model    avg4      20      0.3673 -0.0010 0.8980
+             +3 of every fine-tuned model    avg4      23      0.3731  0.0047 0.5026
+every fine-tuned model replaces its own 3    avg4      14      0.3761  0.0078 0.3266
+       +2 peav_large_w30 and clap_msa_w10    avg4      18      0.3762  0.0078 0.3141
+       +3 peav_large_w30 and clap_msa_w10    avg4      20      0.3738  0.0054 0.4494
+    +2 peav_large_w30 and clap_fusion_w10    avg4      18      0.3691  0.0007 0.9176
+    +3 peav_large_w30 and clap_fusion_w10    avg4      20      0.3676 -0.0007 0.9102
+      +2 clap_msa_w10 and clap_fusion_w10    avg4      18      0.3603 -0.0081 0.1852
+      +3 clap_msa_w10 and clap_fusion_w10    avg4      20      0.3649 -0.0035 0.5553
+
+total 3.1 min

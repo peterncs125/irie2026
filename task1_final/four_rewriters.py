@@ -1,7 +1,7 @@
 """Task 1: rewrites from three larger open-weight models, then the average of four rankers.
 
-    bash final/build_llama.sh                              # once: llama.cpp server, tag b13019
-    uv run python -m final.four_rewriters                  # about 1 hour on an A100 (40 GB)
+    bash task1_final/build_llama.sh                              # once: llama.cpp server, tag b13019
+    uv run python -m task1_final.four_rewriters                  # about 1 hour on an A100 (40 GB)
 
 One model at a time: download its Q8_0 GGUF file, start a local llama.cpp server, rewrite the training and
 the test queries with the research code of this repository, stop the server, delete the file. Then the text
@@ -11,7 +11,7 @@ the average is made from the rewriters that worked (the script says so).
 
 Output: runs/open_comparison/<models>/average.csv, copied to submissions/task1_average_<n>_rankers.csv
 
-This is the logic of cells 5 to 10 of final/colab/IRIE_Task1_final_colab.ipynb as a command-line program.
+This is the logic of cells 5 to 10 of task1_final/colab/IRIE_Task1_final_colab.ipynb as a command-line program.
 The notebook is what produced our submissions; this file has been checked for syntax only.
 """
 import argparse
@@ -53,7 +53,7 @@ args = ap.parse_args()
 BASE = f"http://127.0.0.1:{args.port}/v1"
 LOGS = ROOT / "runs/logs"
 LOGS.mkdir(parents=True, exist_ok=True)
-assert os.access(args.llama, os.X_OK), f"llama-server not found at {args.llama}: run bash final/build_llama.sh"
+assert os.access(args.llama, os.X_OK), f"llama-server not found at {args.llama}: run bash task1_final/build_llama.sh"
 
 
 def run(module_and_args):

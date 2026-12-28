@@ -1,0 +1,17 @@
+LAST TRIES (train, 5-fold out-of-fold nDCG@10, average of 4 rankers); fine-tuning runs averaged: 1
+                                              variant  scores  train_ndcg                                                                 file  vs_14  p_vs_14  vs_selected  p_vs_selected
+                                            14 scores      14      0.3684                                       submission_14_scores__avg4.csv    NaN      NaN          NaN            NaN
+                        14 + ft (the selected system)      16      0.3761                       submission_14_ft_the_selected_system__avg4.csv 0.0077   0.1512          NaN            NaN
+              ft replaces PE-AV's own two text scores      14      0.3748         submission_ft_replaces_PE_AV_s_own_two_text_scores__avg4.csv 0.0064   0.2422      -0.0013         0.3345
+                                 14 + ft, no duration      15      0.3752                               submission_14_ft_no_duration__avg4.csv 0.0068   0.3754      -0.0009         0.8842
+                 ft replaces PE-AV's two, no duration      13      0.3709             submission_ft_replaces_PE_AV_s_two_no_duration__avg4.csv 0.0025   0.7245      -0.0052         0.3791
+        14 + ft, no plain rewrite scores, no duration      12      0.3783       submission_14_ft_no_plain_rewrite_scores_no_duration__avg4.csv 0.0099   0.1838       0.0022         0.6983
+                                           14 + prior      16      0.3709                                        submission_14_prior__avg4.csv 0.0026   0.6896      -0.0051         0.5271
+                                      14 + ft + prior      18      0.3690                                     submission_14_ft_prior__avg4.csv 0.0006   0.9226      -0.0070         0.2027
+                      ft replaces PE-AV's two + prior      16      0.3688                   submission_ft_replaces_PE_AV_s_two_prior__avg4.csv 0.0004   0.9535      -0.0073         0.2035
+         ft replaces PE-AV's two, no duration + prior      15      0.3688       submission_ft_replaces_PE_AV_s_two_no_duration_prior__avg4.csv 0.0004   0.9587      -0.0073         0.2929
+                14 + ft (the selected system) [bag 5]      16      0.3752                 submission_14_ft_the_selected_system_bag_5__avg4.csv 0.0068   0.2286      -0.0008         0.7519
+                         14 + ft, no duration [bag 5]      15      0.3764                         submission_14_ft_no_duration_bag_5__avg4.csv 0.0081   0.2871       0.0004         0.9497
+14 + ft, no plain rewrite scores, no duration [bag 5]      12      0.3787 submission_14_ft_no_plain_rewrite_scores_no_duration_bag_5__avg4.csv 0.0104   0.1611       0.0027         0.6367
+
+total 2.9 min

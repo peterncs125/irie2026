@@ -193,7 +193,7 @@ Qwen2.5-Omni 聽音檔、讀貼文，回答「這個音檔符合需求嗎」，�
 
 結論：最重要的是 PE-AV 和 adapter。CLAP Fusion、單純改寫分數、音檔長度在四模型平均下拿掉也不會變差。
 
-## 5. 12/27 晚上：LoRA 微調（`final/lora_ft.py`、`experiments/ft_mix.py`）〔Drive：`lora_ft/…/tables.txt`、`ft_mix/…/tables.txt`〕
+## 5. 12/27 晚上：LoRA 微調（`task1_final/lora_ft.py`、`experiments/ft_mix.py`）〔Drive：`lora_ft/…/tables.txt`、`ft_mix/…/tables.txt`〕
 
 只訓練文字編碼器上的 LoRA（rank 8），聲音編碼器不動。每個模型多出三個新分數：① 微調後的改寫相似度、② 微調後的改寫加貼文相似度、③ 用微調後的向量重新擬合的 adapter 分數。
 
@@ -254,7 +254,7 @@ Qwen2.5-Omni 聽音檔、讀貼文，回答「這個音檔符合需求嗎」，�
 - 權重用四折選、套到第五折：前 5 名 0.3718（−0.0043）、前 10 名 0.3755（−0.0006）、前 20 名 0.3824（+0.0063，p = .12，五折都選 0.2）。
 - 公開榜（前 20 名的版本）：0.37830，比入選 2 低 0.009。
 
-### 6.3 文字 cross-encoder 重排前 K 名（`final/ce_rerank.py`）〔Drive：`last_try/ce_1538`、`report_data/final_system_ce`〕
+### 6.3 文字 cross-encoder 重排前 K 名（`task1_final/ce_rerank.py`）〔Drive：`last_try/ce_1538`、`report_data/final_system_ce`〕
 
 bge-reranker-v2-m3 讀（貼文，音檔的 caption），兩種 caption 的分數平均。它沒有用我們的標註訓練。
 
@@ -318,8 +318,8 @@ bge-reranker-v2-m3 讀（貼文，音檔的 caption），兩種 caption 的分�
 
 - 12/26：基礎系統從原始音檔完整重跑一次（0.3481 對組員的 0.346；公開榜 0.34552 對 0.34469）。
 - 12/27：從快取重跑 LoRA 微調和 cross-encoder 重排，兩份結果和交出去的檔案 200 題完全相同（同樣十個音檔、同樣順序）。12/28 我再把 Drive 上「交出去的檔」和「重跑的檔」下載回來比一次，兩組都是位元組完全相同。
-- 12/28：程式搬進 `final/` 之後，在合成的小資料上（CPU、替身模型）把 `build_scores`、`lora_ft`、`ce_rerank`、`verify` 整條跑過一次，確認指令可以用。這不是真資料上的重跑。
-- **沒做過的**：四個改寫模型到最後結果的「從頭一次跑完」；Task 2 和 Research 的生成步驟在第二台機器上重跑；`final/four_rewriters.py`、`final/build_llama.sh` 在 GPU 上實際執行（它們是筆記本第 5 到 10 格的命令列版本，只檢查過語法）。
+- 12/28：程式搬進 `task1_final/` 之後，在合成的小資料上（CPU、替身模型）把 `build_scores`、`lora_ft`、`ce_rerank`、`verify` 整條跑過一次，確認指令可以用。這不是真資料上的重跑。
+- **沒做過的**：四個改寫模型到最後結果的「從頭一次跑完」；Task 2 和 Research 的生成步驟在第二台機器上重跑；`task1_final/four_rewriters.py`、`task1_final/build_llama.sh` 在 GPU 上實際執行（它們是筆記本第 5 到 10 格的命令列版本，只檢查過語法）。
 
 **同一個系統有好幾個數字**
 
@@ -357,8 +357,8 @@ bge-reranker-v2-m3 讀（貼文，音檔的 caption），兩種 caption 的分�
 
 | 內容 | 位置 |
 |---|---|
-| 最後系統的程式 | 這個 repo 的 `final/` |
-| 探索實驗的程式 | `final/experiments/` |
+| 最後系統的程式 | 這個 repo 的 `task1_final/` |
+| 探索實驗的程式 | `task1_final/experiments/` |
 | 交出去的兩份檔案 | `submissions/submitted/` |
 | 所有實驗的原始輸出 | Drive `irie2026_data/repro_task1/`：`lora_ft/`、`ft_mix/`、`last_try/`、`night/`、`four_models/` |
 | 報告用的環境、計時、重現性資料 | Drive `irie2026_data/repro_task1/report_data/` |

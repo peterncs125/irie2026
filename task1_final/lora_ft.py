@@ -1,6 +1,6 @@
 """LoRA fine-tuning of one audio-text model's TEXT encoder on the training labels, then scoring with it.
 
-    uv run python -m final.lora_ft <output_folder> --tag peav_large_w30 --stage 2 --epochs 4 --rank 8 \
+    uv run python -m task1_final.lora_ft <output_folder> --tag peav_large_w30 --stage 2 --epochs 4 --rank 8 \
         --lr 1e-4 --keep 1.0 --rand-neg 32 [--save-lora] [--time-online 10] [--seed 0] [--probe]
 
 (the command above is the setting of the final submissions; --tag may also be clap_fusion_w10 or clap_msa_w10)

@@ -1,5 +1,7 @@
 # 7B 勝負與模型移除實驗
 
+> 註（2026-12-28 打包時加）：本文提到的 `IRIE-research-replay.zip` 驗證包不在這次繳交的程式碼包內；封存的逐題分數在 `runs/20261226_research/`，可用 `bash run_research.sh` 重建報告表格。
+
 ## 直接驗證封存結果
 
 在研究分支的根目錄操作。依[重現指南第 1 節](rewrite_reproduction.md)解壓 `IRIE-research-replay.zip` 到 repo 上一層，準備官方 Task 1 的 corpus.csv、train/queries.jsonl 和 train/qrels.csv，安裝 NumPy 與 pandas。

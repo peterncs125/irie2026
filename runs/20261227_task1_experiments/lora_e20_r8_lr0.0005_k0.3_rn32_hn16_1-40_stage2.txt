@@ -1,0 +1,26 @@
+RESULTS (train, 5-fold out-of-fold nDCG@10); diff and p against all14 of the same rankers
+                           variant rankers  scores  train_ndcg    diff      p
+                             all14      7b      14      0.3485     NaN    NaN
+              all14 + 3 fine-tuned      7b      17      0.3433 -0.0052 0.5148
+fine-tuned replace CLAP Fusion's 3      7b      14      0.3413 -0.0072 0.3682
+                             all14    avg4      14      0.3684     NaN    NaN
+              all14 + 3 fine-tuned    avg4      17      0.3749  0.0065 0.4038
+fine-tuned replace CLAP Fusion's 3    avg4      14      0.3663 -0.0020 0.8068
+
+EACH SCORE ALONE
+rewriter           score  alone_after  stored_original  recomputed_before
+      7b      ft_rewrite       0.1897           0.1880             0.1880
+      7b ft_rewrite_post       0.2093           0.2166             0.2166
+      7b      ft_adapter       0.1976           0.2262             0.2262
+     lab      ft_rewrite       0.1934           0.2024                NaN
+     lab ft_rewrite_post       0.2160           0.2198                NaN
+     lab      ft_adapter       0.2076           0.2323                NaN
+   dense      ft_rewrite       0.1819           0.1690                NaN
+   dense ft_rewrite_post       0.2193           0.2037                NaN
+   dense      ft_adapter       0.2030           0.2221                NaN
+ glimmer      ft_rewrite       0.2065           0.1957                NaN
+ glimmer ft_rewrite_post       0.2291           0.2294                NaN
+ glimmer      ft_adapter       0.2149           0.2374                NaN
+
+settings: {'out': '/content/drive/MyDrive/irie2026_data/repro_task1/lora_ft/e20_r8_lr0.0005_k0.3_rn32_hn16_1-40_stage2', 'tag': 'clap_fusion_w10', 'epochs': 20, 'rank': 8, 'lr': 0.0005, 'tau': 0.05, 'keep': 0.3, 'batch': 16, 'seed': 0, 'stage': 2, 'rand_neg': 32, 'hard_neg': 16, 'hard_from': 1, 'hard_to': 40, 'probe': False}
+GPU peak 3.1 GiB; total 8.0 min

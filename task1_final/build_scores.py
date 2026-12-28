@@ -1,12 +1,12 @@
 """Write the 14 scores of the Task 1 system as one table per rewriter: cache/scores/base_<rewriter>.npz.
 
-    uv run python -m final.build_scores
+    uv run python -m task1_final.build_scores
 
-The fine-tuning and re-ranking steps (final/lora_ft.py, final/ce_rerank.py) read these tables instead of
+The fine-tuning and re-ranking steps (task1_final/lora_ft.py, task1_final/ce_rerank.py) read these tables instead of
 recomputing every score. One table holds, for every (query, clip) pair, the scores listed in
 configs/audio_final.yaml, for the training and the test queries. A rewriter is included when its rewrites
 and its text embeddings for the three audio-text models are cached (scripts/setup.sh for the 7B rewriter,
-final/four_rewriters.py for the three larger ones). Existing tables are kept as they are.
+task1_final/four_rewriters.py for the three larger ones). Existing tables are kept as they are.
 """
 import pickle
 
@@ -56,4 +56,4 @@ for rw in [RW7] + [r for r in BIG if ready(r)]:
 print(f"[scores] rewriters with a table: {len(done)} ({', '.join(done)})")
 if len(done) < 4:
     print("[scores] fewer than four rewriters are cached; the final submissions average four rankers "
-          "(run final/four_rewriters.py first).")
+          "(run task1_final/four_rewriters.py first).")

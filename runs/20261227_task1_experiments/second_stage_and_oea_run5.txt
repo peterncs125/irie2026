@@ -1,0 +1,41 @@
+rewriters: 4; OEA models: ['oea_qwen7b_cl_w30']; first stage for the second stage: avg_oea
+
+RESULTS (train, 5-fold out-of-fold nDCG@10; diff, 95% CI and paired p against 'compared_with')
+         variant           group  train_ndcg compared_with    diff  ci_low  ci_high      p
+            base          single      0.3528                   NaN     NaN      NaN    NaN
+          oea_cl          single      0.3559          base  0.0031 -0.0099   0.0164 0.6475
+            bm25          single      0.3483          base -0.0045 -0.0094   0.0000 0.0634
+             prf          single      0.3403          base -0.0125 -0.0217  -0.0033 0.0089
+    oea_all_bm25          single      0.3533          base  0.0005 -0.0132   0.0144 0.9462
+        avg_base         average      0.3677          base  0.0149 -0.0003   0.0308 0.0587
+         avg_oea         average      0.3650      avg_base -0.0027 -0.0159   0.0104 0.6865
+avg_oea_all_bm25         average      0.3620      avg_base -0.0057 -0.0203   0.0080 0.4330
+        avg_bm25         average      0.3715      avg_base  0.0038 -0.0032   0.0105 0.2731
+        s2_check    second stage      0.3650       avg_oea  0.0000  0.0000   0.0000 1.0000
+           s2_lr    second stage      0.3779       avg_oea  0.0129 -0.0005   0.0274 0.0719
+         s2_gbdt    second stage      0.3654       avg_oea  0.0004 -0.0151   0.0165 0.9576
+     s2single_lr    second stage      0.3406          base -0.0122 -0.0228  -0.0019 0.0189
+ s2single_oea_lr    second stage      0.3607        oea_cl  0.0047 -0.0091   0.0186 0.5046
+       s2_lr_k20    second stage      0.3755       avg_oea  0.0105 -0.0029   0.0247 0.1427
+      s2_lr_k100    second stage      0.3841       avg_oea  0.0191  0.0060   0.0335 0.0071
+       s2_lr_4rw    second stage      0.3794       avg_oea  0.0144 -0.0001   0.0298 0.0655
+  pure_single_s2   no new expert      0.3406          base -0.0122 -0.0228  -0.0019 0.0189
+     pure_avg_s2   no new expert      0.3677      avg_base  0.0000 -0.0115   0.0119 0.9964
+ pure_avg_s2_4rw   no new expert      0.3561      avg_base -0.0116 -0.0264   0.0032 0.1233
+       t1_s2_oea old first stage      0.3604          base  0.0076 -0.0075   0.0233 0.3399
+      avg_s2_oea old first stage      0.3770      avg_base  0.0093 -0.0058   0.0249 0.2420
+  t1_s2_oea_bm25 old first stage      0.3673          base  0.0145 -0.0012   0.0307 0.0801
+ avg_s2_oea_bm25 old first stage      0.3796      avg_base  0.0120 -0.0046   0.0294 0.1772
+      t1_s2_bm25 old first stage      0.3513          base -0.0015 -0.0139   0.0115 0.8207
+     avg_s2_bm25 old first stage      0.3685      avg_base  0.0008 -0.0128   0.0148 0.9136
+
+CEILING of a perfect re-ranker of the first stage (avg_oea)
+first_stage  reorder_top  ceiling_ndcg  share_of_relevant_inside
+    avg_oea           10        0.5179                     0.365
+    avg_oea           20        0.6473                     0.521
+    avg_oea           50        0.7805                     0.688
+    avg_oea          100        0.8685                     0.793
+    avg_oea          200        0.9308                     0.888
+
+Many variants are compared, so the best one's p-value is optimistic.
+total 6.5 min

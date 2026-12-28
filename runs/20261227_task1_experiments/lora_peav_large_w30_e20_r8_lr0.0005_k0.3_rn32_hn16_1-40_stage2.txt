@@ -1,0 +1,28 @@
+RESULTS (train, 5-fold out-of-fold nDCG@10); diff and p against all14 of the same rankers
+                                    variant rankers  scores  train_ndcg    diff      p
+                                      all14      7b      14      0.3485     NaN    NaN
+                       all14 + 3 fine-tuned      7b      17      0.3575  0.0090 0.2053
+          fine-tuned replace this model's 3      7b      14      0.3298 -0.0187 0.0153
+all14 + fine-tuned rewrite and rewrite_post      7b      16      0.3383 -0.0102 0.0681
+                                      all14    avg4      14      0.3684     NaN    NaN
+                       all14 + 3 fine-tuned    avg4      17      0.3891  0.0207 0.0028
+          fine-tuned replace this model's 3    avg4      14      0.3518 -0.0166 0.0221
+all14 + fine-tuned rewrite and rewrite_post    avg4      16      0.3665 -0.0019 0.7485
+
+EACH SCORE ALONE
+rewriter           score  alone_after  stored_original  recomputed_before
+      7b      ft_rewrite       0.1936           0.1603             0.1595
+      7b ft_rewrite_post       0.2279           0.1493             0.1505
+      7b      ft_adapter       0.2260           0.2555             0.2563
+     lab      ft_rewrite       0.2371           0.1657                NaN
+     lab ft_rewrite_post       0.2549           0.1550                NaN
+     lab      ft_adapter       0.2326           0.2772                NaN
+   dense      ft_rewrite       0.2217           0.1585                NaN
+   dense ft_rewrite_post       0.2471           0.1515                NaN
+   dense      ft_adapter       0.2355           0.2682                NaN
+ glimmer      ft_rewrite       0.2370           0.1872                NaN
+ glimmer ft_rewrite_post       0.2598           0.1625                NaN
+ glimmer      ft_adapter       0.2530           0.2883                NaN
+
+settings: {'out': '/content/drive/MyDrive/irie2026_data/repro_task1/lora_ft/peav_large_w30_e20_r8_lr0.0005_k0.3_rn32_hn16_1-40_stage2', 'tag': 'peav_large_w30', 'epochs': 20, 'rank': 8, 'lr': 0.0005, 'tau': 0.05, 'keep': 0.3, 'batch': 16, 'seed': 0, 'stage': 2, 'rand_neg': 32, 'hard_neg': 16, 'hard_from': 1, 'hard_to': 40, 'max_tokens': 256, 'embed_batch': 64, 'probe': False}
+GPU peak 16.4 GiB; total 12.4 min

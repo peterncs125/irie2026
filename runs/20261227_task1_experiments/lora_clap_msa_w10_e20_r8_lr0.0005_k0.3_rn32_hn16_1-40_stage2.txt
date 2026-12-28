@@ -1,0 +1,28 @@
+RESULTS (train, 5-fold out-of-fold nDCG@10); diff and p against all14 of the same rankers
+                                    variant rankers  scores  train_ndcg    diff      p
+                                      all14      7b      14      0.3485     NaN    NaN
+                       all14 + 3 fine-tuned      7b      17      0.3539  0.0054 0.5061
+          fine-tuned replace this model's 3      7b      14      0.3349 -0.0136 0.0867
+all14 + fine-tuned rewrite and rewrite_post      7b      16      0.3490  0.0005 0.9283
+                                      all14    avg4      14      0.3684     NaN    NaN
+                       all14 + 3 fine-tuned    avg4      17      0.3823  0.0139 0.0880
+          fine-tuned replace this model's 3    avg4      14      0.3589 -0.0095 0.3010
+all14 + fine-tuned rewrite and rewrite_post    avg4      16      0.3700  0.0016 0.7911
+
+EACH SCORE ALONE
+rewriter           score  alone_after  stored_original  recomputed_before
+      7b      ft_rewrite       0.2060           0.1897             0.1897
+      7b ft_rewrite_post       0.2269           0.2203             0.2203
+      7b      ft_adapter       0.2044           0.2287             0.2287
+     lab      ft_rewrite       0.2101           0.2014                NaN
+     lab ft_rewrite_post       0.2327           0.2367                NaN
+     lab      ft_adapter       0.2156           0.2553                NaN
+   dense      ft_rewrite       0.1905           0.1892                NaN
+   dense ft_rewrite_post       0.2311           0.2308                NaN
+   dense      ft_adapter       0.2151           0.2523                NaN
+ glimmer      ft_rewrite       0.2213           0.2396                NaN
+ glimmer ft_rewrite_post       0.2379           0.2586                NaN
+ glimmer      ft_adapter       0.2119           0.2790                NaN
+
+settings: {'out': '/content/drive/MyDrive/irie2026_data/repro_task1/lora_ft/clap_msa_w10_e20_r8_lr0.0005_k0.3_rn32_hn16_1-40_stage2', 'tag': 'clap_msa_w10', 'epochs': 20, 'rank': 8, 'lr': 0.0005, 'tau': 0.05, 'keep': 0.3, 'batch': 16, 'seed': 0, 'stage': 2, 'rand_neg': 32, 'hard_neg': 16, 'hard_from': 1, 'hard_to': 40, 'max_tokens': 256, 'embed_batch': 64, 'probe': False}
+GPU peak 3.3 GiB; total 8.5 min

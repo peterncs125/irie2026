@@ -1,0 +1,24 @@
+RESULTS (train, 5-fold out-of-fold nDCG@10); diff and p against all14 of the same rankers
+                                  variant rankers  scores  train_ndcg    diff      p
+                                    all14      7b      14      0.3485     NaN    NaN
+                        +2 peav_large_w30      7b      16      0.3483 -0.0002 0.9680
+                        +3 peav_large_w30      7b      17      0.3479 -0.0006 0.9184
+                          +2 clap_msa_w10      7b      16      0.3454 -0.0031 0.5519
+                          +3 clap_msa_w10      7b      17      0.3481 -0.0004 0.9208
+             +2 of every fine-tuned model      7b      18      0.3463 -0.0022 0.6809
+             +3 of every fine-tuned model      7b      20      0.3478 -0.0007 0.9001
+every fine-tuned model replaces its own 3      7b      14      0.3506  0.0021 0.7098
+       +2 peav_large_w30 and clap_msa_w10      7b      18      0.3463 -0.0022 0.6809
+       +3 peav_large_w30 and clap_msa_w10      7b      20      0.3478 -0.0007 0.9001
+                                    all14    avg4      14      0.3684     NaN    NaN
+                        +2 peav_large_w30    avg4      16      0.3761  0.0077 0.1512
+                        +3 peav_large_w30    avg4      17      0.3738  0.0055 0.3789
+                          +2 clap_msa_w10    avg4      16      0.3638 -0.0046 0.4281
+                          +3 clap_msa_w10    avg4      17      0.3616 -0.0068 0.2584
+             +2 of every fine-tuned model    avg4      18      0.3762  0.0078 0.3141
+             +3 of every fine-tuned model    avg4      20      0.3738  0.0054 0.4494
+every fine-tuned model replaces its own 3    avg4      14      0.3761  0.0077 0.2454
+       +2 peav_large_w30 and clap_msa_w10    avg4      18      0.3762  0.0078 0.3141
+       +3 peav_large_w30 and clap_msa_w10    avg4      20      0.3738  0.0054 0.4494
+
+total 2.0 min

@@ -1,0 +1,49 @@
+mode: survey; rewriter models: 4; score groups on disk: ['A_post', 'A_rw', 'B_post', 'B_rw', 'C_post', 'C_rw']
+
+RESULTS (train, 5-fold out-of-fold nDCG@10). 7b = one ranker; avgN = N rankers averaged.
+diff and p compare with 'base' (the 14 scores only) in the same column.
+
+                      scores  7b_train_ndcg  7b_diff    7b_p  avg4_train_ndcg  avg4_diff  avg4_p
+variant                                                                                         
+base                      14         0.3485      NaN     NaN           0.3684        NaN     NaN
+A_post                    20         0.3533   0.0048  0.3589           0.3657    -0.0026  0.6425
+A_rw                      20         0.3539   0.0054  0.3048           0.3659    -0.0024  0.6852
+B_post                    16         0.3528   0.0043  0.3692           0.3640    -0.0044  0.2546
+B_rw                      16         0.3519   0.0034  0.4071           0.3681    -0.0003  0.9484
+C_post                    18         0.3501   0.0016  0.7279           0.3626    -0.0058  0.2450
+C_rw                      18         0.3495   0.0010  0.7735           0.3647    -0.0037  0.4146
+A_post+A_rw               26         0.3489   0.0004  0.9515           0.3609    -0.0075  0.2907
+B_post+B_rw               18         0.3484  -0.0001  0.9871           0.3654    -0.0029  0.5540
+C_post+C_rw               22         0.3414  -0.0071  0.1262           0.3600    -0.0083  0.1662
+A_post+B_post+C_post      26         0.3423  -0.0062  0.3766           0.3539    -0.0145  0.0299
+A_rw+B_rw+C_rw            26         0.3452  -0.0033  0.6009           0.3610    -0.0074  0.2480
+all_6_groups              38         0.3418  -0.0067  0.3681           0.3470    -0.0213  0.0098
+
+EACH NEW SCORE ALONE (no ranker, nothing learned; the existing audio models reach about 0.15 to 0.25 this way)
+ group                           score  train_ndcg_alone
+A_post            clap_fusion_w10_mean            0.0818
+A_post             clap_fusion_w10_min            0.0597
+A_post               clap_msa_w10_mean            0.1077
+A_post                clap_msa_w10_min            0.0832
+A_post             peav_large_w30_mean            0.0502
+A_post              peav_large_w30_min            0.0475
+  A_rw            clap_fusion_w10_mean            0.0821
+  A_rw             clap_fusion_w10_min            0.0768
+  A_rw               clap_msa_w10_mean            0.1165
+  A_rw                clap_msa_w10_min            0.0931
+  A_rw             peav_large_w30_mean            0.0490
+  A_rw              peav_large_w30_min            0.0520
+B_post              finelap_frame_mean            0.0733
+B_post               finelap_frame_min            0.0511
+  B_rw              finelap_frame_mean            0.0954
+  B_rw               finelap_frame_min            0.0776
+C_post Qwen2-Audio-7B-Instruct_v1_mean            0.0393
+C_post  Qwen2-Audio-7B-Instruct_v1_min            0.0355
+C_post     audio-flamingo-3-hf_v1_mean            0.0724
+C_post      audio-flamingo-3-hf_v1_min            0.0495
+  C_rw Qwen2-Audio-7B-Instruct_v1_mean            0.0605
+  C_rw  Qwen2-Audio-7B-Instruct_v1_min            0.0510
+  C_rw     audio-flamingo-3-hf_v1_mean            0.0945
+  C_rw      audio-flamingo-3-hf_v1_min            0.0699
+
+total 2.1 min

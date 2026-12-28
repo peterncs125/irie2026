@@ -1,0 +1,14 @@
+mode: combo; rewriter models: 4; score groups on disk: ['A_post', 'A_rw', 'C_post', 'C_rw']
+
+RESULTS (train, 5-fold out-of-fold nDCG@10). 7b = one ranker; avgN = N rankers averaged.
+diff and p compare with 'all14' (the 14 scores of the final method, nothing else) in the same column.
+kept of the 14 scores (14): ['audio_rewrite@clap_fusion_w10', 'audio_rewrite_post@clap_fusion_w10', 'adapter@clap_fusion_w10', 'audio_rewrite@clap_msa_w10', 'audio_rewrite_post@clap_msa_w10', 'adapter@clap_msa_w10', 'audio_rewrite@peav_large_w30', 'audio_rewrite_post@peav_large_w30', 'adapter@peav_large_w30', 'caption_post:Qwen2-Audio-7B-Instruct_v1', 'caption_rewrite:Qwen2-Audio-7B-Instruct_v1', 'caption_post:audio-flamingo-3-hf_v1', 'caption_rewrite:audio-flamingo-3-hf_v1', 'log_duration']
+left out (0): []
+new groups added: ['A_post', 'C_rw']
+
+                   scores  avg4_train_ndcg  avg4_diff  avg4_p
+variant                                                      
+all14                  14           0.3684        NaN     NaN
+all14+A_post+C_rw      24           0.3629    -0.0055  0.3798
+
+total 0.5 min

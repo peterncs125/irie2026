@@ -1,0 +1,49 @@
+mode: ablate; rewriter models: 4; score groups on disk: ['A_post', 'A_rw', 'C_post', 'C_rw']
+
+RESULTS (train, 5-fold out-of-fold nDCG@10). 7b = one ranker; avgN = N rankers averaged.
+diff and p compare with 'all14' in the same column: negative = the system is worse without it.
+drop_audio_rewrite (family) removes 3: ['audio_rewrite@clap_fusion_w10', 'audio_rewrite@clap_msa_w10', 'audio_rewrite@peav_large_w30']
+drop_audio_rewrite_post (family) removes 3: ['audio_rewrite_post@clap_fusion_w10', 'audio_rewrite_post@clap_msa_w10', 'audio_rewrite_post@peav_large_w30']
+drop_adapter (family) removes 3: ['adapter@clap_fusion_w10', 'adapter@clap_msa_w10', 'adapter@peav_large_w30']
+drop_caption_post (family) removes 2: ['caption_post:Qwen2-Audio-7B-Instruct_v1', 'caption_post:audio-flamingo-3-hf_v1']
+drop_caption_rewrite (family) removes 2: ['caption_rewrite:Qwen2-Audio-7B-Instruct_v1', 'caption_rewrite:audio-flamingo-3-hf_v1']
+drop_log_duration (family) removes 1: ['log_duration']
+drop_clap_fusion_w10 (model) removes 3: ['audio_rewrite@clap_fusion_w10', 'audio_rewrite_post@clap_fusion_w10', 'adapter@clap_fusion_w10']
+drop_clap_msa_w10 (model) removes 3: ['audio_rewrite@clap_msa_w10', 'audio_rewrite_post@clap_msa_w10', 'adapter@clap_msa_w10']
+drop_peav_large_w30 (model) removes 3: ['audio_rewrite@peav_large_w30', 'audio_rewrite_post@peav_large_w30', 'adapter@peav_large_w30']
+drop_Qwen2-Audio-7B-Instruct_v1 (model) removes 2: ['caption_post:Qwen2-Audio-7B-Instruct_v1', 'caption_rewrite:Qwen2-Audio-7B-Instruct_v1']
+drop_audio-flamingo-3-hf_v1 (model) removes 2: ['caption_post:audio-flamingo-3-hf_v1', 'caption_rewrite:audio-flamingo-3-hf_v1']
+
+                                 scores  7b_train_ndcg  7b_diff    7b_p  avg4_train_ndcg  avg4_diff  avg4_p
+variant                                                                                                    
+all14                                14         0.3485      NaN     NaN           0.3684        NaN     NaN
+drop_audio_rewrite                   11         0.3458  -0.0027  0.5238           0.3765     0.0082  0.0600
+drop_audio_rewrite_post              11         0.3470  -0.0015  0.7502           0.3744     0.0060  0.2678
+drop_adapter                         11         0.3216  -0.0270  0.0017           0.3529    -0.0154  0.0379
+drop_caption_post                    12         0.3373  -0.0112  0.0221           0.3597    -0.0086  0.1441
+drop_caption_rewrite                 12         0.3482  -0.0003  0.9220           0.3679    -0.0005  0.8444
+drop_log_duration                    13         0.3431  -0.0054  0.1940           0.3763     0.0080  0.1539
+drop_clap_fusion_w10                 11         0.3445  -0.0040  0.5144           0.3689     0.0005  0.9319
+drop_clap_msa_w10                    11         0.3368  -0.0117  0.0672           0.3577    -0.0106  0.1491
+drop_peav_large_w30                  11         0.3128  -0.0357  0.0001           0.3405    -0.0279  0.0004
+drop_Qwen2-Audio-7B-Instruct_v1      12         0.3473  -0.0012  0.7253           0.3637    -0.0047  0.2055
+drop_audio-flamingo-3-hf_v1          12         0.3289  -0.0196  0.0030           0.3571    -0.0113  0.1430
+
+EACH OF THE 14 SCORES ALONE (7B rewrite; no ranker, nothing learned)
+                                     score  train_ndcg_alone
+             audio_rewrite@clap_fusion_w10            0.1880
+        audio_rewrite_post@clap_fusion_w10            0.2166
+                   adapter@clap_fusion_w10            0.2262
+                audio_rewrite@clap_msa_w10            0.1897
+           audio_rewrite_post@clap_msa_w10            0.2203
+                      adapter@clap_msa_w10            0.2287
+              audio_rewrite@peav_large_w30            0.1603
+         audio_rewrite_post@peav_large_w30            0.1493
+                    adapter@peav_large_w30            0.2555
+   caption_post:Qwen2-Audio-7B-Instruct_v1            0.1080
+caption_rewrite:Qwen2-Audio-7B-Instruct_v1            0.0939
+       caption_post:audio-flamingo-3-hf_v1            0.1534
+    caption_rewrite:audio-flamingo-3-hf_v1            0.1253
+                              log_duration            0.0012
+
+total 1.6 min
